@@ -57,7 +57,15 @@ for path, expected in [("/", "chat.js"), ("/map", "map.js"), ("/stores.json", '"
     with urllib.request.urlopen(URL + path, timeout=10) as response:  # noqa: S310
         check(f"{path} works", expected in response.read().decode())
 
-answers = [ask("Kdy má otevřeno O2 v Klatovech ve středu?") for _ in range(30)]
+question = "Kdy má otevřeno O2 v Klatovech ve středu?"
+# A copy gets its first request up to a few seconds after it is ready.
+first_copy = ask(question)["stores"]["pod"]
+for _ in range(30):
+    if ask(question)["stores"]["pod"] != first_copy:
+        break
+    time.sleep(0.5)
+
+answers = [ask(question) for _ in range(30)]
 check("Klatovy store in all 30 answers", all(a["cards"][0]["id"] == "858" for a in answers))
 
 web = {a["web"]["node"] for a in answers}
