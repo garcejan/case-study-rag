@@ -27,6 +27,21 @@ PRAHA_DISTRICTS = """
     uhrineves veleslavin vinohrady vokovice vrsovice vysehrad vysocany zabehlice zbraslav
     zizkov
 """.split()
+# Has a store in its name, but also contains the name of a town.
+PRAHA_DISTRICTS += ["cerny most"]
+# Words that say what is asked, not about which store. They share letters with store names
+# ("do kolika" and Kolín), so the text search leaves them out. Matched from the word start.
+_NOISE = re.compile(
+    r"(o2|kolik|kdy|kde|kam|kter|jak[ayeo]?$|jsou$|je$|ma$|mate|maji|muz|prosim|chci|"
+    r"potreb|prodej|poboc|obchod(u|y|ech)?$|otevr|otevir|zavir|zavr|hodin|dob[ay]$|telefon|cisl|"
+    r"kontakt|e?mail|adres|seznam|nejak|nejbliz|"
+    r"dnes|zitra|zejtra|pozitri|pondel|uter[ykn]|stred[auye]|ctvrt|pat(ek|ku)|sobot|nedel|vikend|"
+    r"silvestr|svat(ek|ku|ky)|rok$|odpoledne|dopoledne|poledne|vecer|rano|"
+    r"(what|when|where|which|who|how|the|is|are|do|does|you|your|have|there|any|can|find|for|of|in|"
+    r"at|on|to|and|open|opens|close|closes|closed|opening|hours?|time|phone|number|store|stores|"
+    r"shop|shops|branch|address|today|tomorrow|day|year|eve|new|"
+    r"(mon|tues|wednes|thurs|fri|satur|sun)days?)$)"
+)
 # Czech endings without diacritics: nouns and adjectives, then "-ský" and "-cký" forms.
 _ENDING = re.compile(
     r"[aeiouy]?|[aeiouy][mu]|ou|[aeiy]ch|eho|emu|ami"
@@ -76,10 +91,12 @@ class StoreIndex:
         `previous` are the stores of the last answer. They are always included, because
         "and on Saturday?" does not say which store it is about.
         """
-        scores = self._scores(_expand(question))
-        ranked = sorted(scores, key=lambda id_: (-scores[id_], id_))
+        towns, town_words = self._towns(question)
+        # The town match covers the town. Left in, it would hide words such as "Globus".
+        rest = [w for w in words(_expand(question)) if w not in town_words and not _NOISE.match(w)]
+        scores = self._scores(" ".join(rest))
+        ranked = sorted((i for i in scores if scores[i] > 0), key=lambda i: (-scores[i], i))
         reasons = dict.fromkeys(ranked[:TOP], "text")
-        towns = self.towns_in(question)
         for store in self.data.stores.values():
             if store.city in towns:
                 reasons.setdefault(store.id, "town")
@@ -102,14 +119,20 @@ class StoreIndex:
 
     def towns_in(self, question: str) -> set[str]:
         """Towns with a store that the question names. A Praha district counts as Praha."""
+        return self._towns(question)[0]
+
+    def _towns(self, question: str) -> tuple[set[str], set[str]]:
+        """The towns, and the words of the question that name them."""
         asked = words(_expand(question))
-        towns = {store.city: _town_words(store.city) for store in self.data.stores.values()}
-        named = {city: ws for city, ws in towns.items() if all(_asked_for(w, asked) for w in ws)}
+        cities = {store.city for store in self.data.stores.values()}
+        names = {name: _name_words(name) for name in [*cities, *PRAHA_DISTRICTS]}
+        named = {n: parts for n, parts in names.items() if all(_forms_of(p, asked) for p in parts)}
         # "Nový Jičín" also contains "Jičín": keep only the longer name.
-        found = {c for c, ws in named.items() if not any(ws < other for other in named.values())}
-        if not found and any(_asked_for(district, asked) for district in PRAHA_DISTRICTS):
-            found = {"Praha"}
-        return found
+        longest = {n for n, parts in named.items() if not any(parts < p for p in named.values())}
+        if towns := longest & cities:
+            used = {form for t in towns for part in named[t] for form in _forms_of(part, asked)}
+            return towns, used
+        return ({"Praha"} if longest else set()), set()
 
 
 def _searchable(store: Store) -> str:
@@ -123,17 +146,18 @@ def _expand(question: str) -> str:
     return " ".join([question, *(czech for name, czech in ALIASES.items() if name in folded)])
 
 
-def _town_words(city: str) -> frozenset[str]:
-    return frozenset(word for word in words(city) if len(word) > 2)
+def _name_words(name: str) -> frozenset[str]:
+    return frozenset(word for word in words(name) if len(word) > 2)
 
 
-def _asked_for(name: str, asked: list[str]) -> bool:
-    """Whether the question contains this name in any case: Písek, Písku, písecká."""
-    return any(
-        word.startswith(stem) and _ENDING.fullmatch(word[len(stem) :])
+def _forms_of(name: str, asked: list[str]) -> set[str]:
+    """The words of the question that are this name in any case: Písek, Písku, písecká."""
+    return {
+        word
         for stem in _stems(name)
         for word in asked
-    )
+        if word.startswith(stem) and _ENDING.fullmatch(word[len(stem) :])
+    }
 
 
 def _stems(name: str) -> set[str]:

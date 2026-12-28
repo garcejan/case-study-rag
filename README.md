@@ -29,8 +29,43 @@ The tests include a quality gate for the store lookup: it must find the right st
 
 Every push runs them on GitHub ([ci.yml](.github/workflows/ci.yml)). Work on a branch, open a pull request, and merge only when the checks are green.
 
-For Kubernetes you also need Docker and [kind](https://kind.sigs.k8s.io/). This creates a cluster with one control-plane and two worker nodes:
+On `master` the pipeline also publishes the image to GitHub's container registry, tagged with the commit.
+
+# Run it on Kubernetes
+
+One image runs as two services:
+
+- `web` (1 copy) takes a question at `/ask` and returns store cards. There is no language model yet.
+- `stores` (2 copies, on different nodes) keeps the O2 data fresh and finds the stores.
+
+You need Docker with 4 GB of memory, [kind](https://kind.sigs.k8s.io/) and `kubectl`. Create a cluster with one control-plane and two worker nodes, then build the image and deploy it:
 
 ```bash
 kind create cluster --config deploy/kind/cluster.yaml
 ```
+
+```bash
+docker build -t o2-store-assistant:dev .
+```
+
+```bash
+deploy/deploy.sh o2-store-assistant:dev
+```
+
+Ask a question. The answer also says which pod and node each part ran on:
+
+```bash
+curl -s localhost:8080/ask -H 'Content-Type: application/json' -d '{"question": "Kdy má otevřeno O2 v Klatovech ve středu?"}'
+```
+
+Check the whole deployment, or remove the cluster:
+
+```bash
+python3 deploy/smoke_test.py
+```
+
+```bash
+kind delete cluster --name o2-stores
+```
+
+The Kubernetes files are in [deploy/base](deploy/base). The pipeline uses the same files with a saved export and a fixed date ([overlays/ci](deploy/overlays/ci/kustomization.yaml)), so its result does not depend on O2 being online.
