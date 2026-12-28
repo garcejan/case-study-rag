@@ -1,5 +1,6 @@
 """The `web` service: the chat page, the map and the answers."""
 
+import asyncio
 import logging
 import os
 from urllib.parse import quote
@@ -18,6 +19,15 @@ from case_study_rag.web.pages import add_pages
 
 STORES_TIMEOUT = httpx.Timeout(5.0, connect=1.0)
 QUESTIONS_PER_MINUTE = 20
+# When a `stores` pod dies, Kubernetes needs a moment to stop sending requests there. Another
+# try can reach the healthy copy. A slow answer (ReadTimeout) is not tried again.
+RETRY_AFTER = (0.2, 0.6)  # seconds
+CONNECTION_FAILED = (
+    httpx.ConnectError,
+    httpx.ConnectTimeout,
+    httpx.ReadError,
+    httpx.RemoteProtocolError,
+)
 
 log = logging.getLogger(__name__)
 
@@ -57,19 +67,30 @@ def build_app(
     log_requests(app, trust_request_id=False)
 
     async def call_stores(method: str, path: str, json: object = None) -> bytes:
-        # A new client per call means a new connection, so Kubernetes can pick a different
-        # `stores` pod each time. A reused connection would stay with one pod.
+        for pause in RETRY_AFTER:
+            try:
+                return await call_once(method, path, json)
+            except CONNECTION_FAILED as error:
+                log.warning("stores connection failed, trying again: %r", error)
+                await asyncio.sleep(pause)
+            except httpx.HTTPError as error:
+                raise _stores_failed(error) from error
         try:
-            async with httpx.AsyncClient(
-                base_url=stores_url, timeout=STORES_TIMEOUT, transport=transport
-            ) as client:
-                response = await client.request(
-                    method, path, json=json, headers={REQUEST_ID: request_id.get() or ""}
-                )
-                response.raise_for_status()
-                return response.content
+            return await call_once(method, path, json)
         except httpx.HTTPError as error:
             raise _stores_failed(error) from error
+
+    async def call_once(method: str, path: str, json: object) -> bytes:
+        # A new client per call means a new connection, so Kubernetes can pick a different
+        # `stores` pod each time. A reused connection would stay with one pod.
+        async with httpx.AsyncClient(
+            base_url=stores_url, timeout=STORES_TIMEOUT, transport=transport
+        ) as client:
+            response = await client.request(
+                method, path, json=json, headers={REQUEST_ID: request_id.get() or ""}
+            )
+            response.raise_for_status()
+            return response.content
 
     async def find(request: FindRequest) -> FindResponse:
         content = await call_stores("POST", "/find", request.model_dump(mode="json"))

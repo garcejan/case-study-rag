@@ -6,6 +6,9 @@ spec:
   # One copy, because conversations live in this process's memory.
   replicas: 1
   revisionHistoryLimit: 5
+  strategy:
+    # The new copy must be ready before the old one stops. Its conversations are lost.
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
   selector:
     matchLabels: { app: web }
   template:
