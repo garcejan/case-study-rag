@@ -2,6 +2,20 @@
 
 Ask about O2 stores in Czech or English, or find them on a map. Answers come from O2's public store export: addresses, phone numbers, e-mails and opening hours. This is a sample project, not an official O2 service.
 
+It is a case study in two parts. Where to look first:
+
+| Part | See |
+|---|---|
+| Question answering over store data (RAG) | [Walkthrough notebook](notebooks/02_walkthrough.ipynb): one question, stage by stage |
+| Exploring the data | [EDA notebook](notebooks/01_eda.ipynb) |
+| Kubernetes: cluster, app and the four questions | [deploy/README.md](deploy/README.md) |
+
+## Why it works this way
+
+- **The export is small:** 139 stores. Each store is one text record, and a text search in code finds the right ones. No embeddings or vector database are needed.
+- **One model call per question.** The model writes the sentence. Facts on the store card come straight from O2's record.
+- **Answers are checked.** A phone number, e-mail or time that is not in the record never reaches the user.
+
 # Where things are
 
 ```
@@ -11,7 +25,8 @@ src/case_study_rag/
   stores/     the stores service: O2 export, daily refresh, store lookup, store cards
   shared/     messages between the two services, logs, text helpers
 tests/        tests and the question set
-deploy/       Kubernetes files, deploy script, smoke test
+deploy/       Kubernetes files, scripts, answers to the Kubernetes questions
+notebooks/    data exploration, and the walkthrough of one question
 store-finder/ the first version of the map, now replaced by /map
 ```
 
@@ -73,6 +88,14 @@ Without the page, ask at `/ask`. To continue a conversation, send back the `conv
 
 ```bash
 curl -s localhost:8002/ask -H 'Content-Type: application/json' -d '{"question": "Jaké je telefonní číslo pro čestlickou pobočku O2?"}'
+```
+
+## Follow one question in the notebook
+
+Type a question and see each stage: the records found, the prompt, the model's raw answer, the check and the final reply. It uses the model in `.env`, or a fake one without a key.
+
+```bash
+JUPYTER_PREFER_ENV_PATH=1 uv run --group eda jupyter lab notebooks/02_walkthrough.ipynb
 ```
 
 # Run it on Kubernetes
@@ -146,4 +169,4 @@ python3 deploy/smoke_test.py
 kind delete cluster --name o2-stores
 ```
 
-The Kubernetes files are in [deploy/base](deploy/base). The pipeline uses the same files with a saved export, a fixed date and a fake model ([overlays/ci](deploy/overlays/ci/kustomization.yaml)), so its result does not depend on O2 or a model provider.
+The Kubernetes files are in [deploy/base](deploy/base), described in [deploy/README.md](deploy/README.md). The pipeline uses the same files with a saved export, a fixed date and a fake model ([overlays/ci](deploy/overlays/ci/kustomization.yaml)), so its result does not depend on O2 or a model provider.
