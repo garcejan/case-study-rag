@@ -3,25 +3,34 @@
 import logging
 import threading
 from collections.abc import Callable
-from datetime import date
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import httpx
 
 from case_study_rag.lookup import StoreIndex
-from case_study_rag.stores import ExportError, parse_export, prague_today
+from case_study_rag.stores import PRAGUE, ExportError, parse_export, prague_now
 
 log = logging.getLogger(__name__)
 
 EXPORT_URL = "https://www.o2.cz/servis/prodejny-export/export.json"
-REFRESH_SECONDS = 3600.0
-RETRY_SECONDS = 300.0
+REFRESH_HOUR = 3  # Czech time
+RETRY = timedelta(minutes=5)
+CHECK_SECONDS = 60.0
 
 
 def download_export() -> bytes:
     response = httpx.get(EXPORT_URL, timeout=15)
     response.raise_for_status()
     return response.content
+
+
+def next_refresh(now: datetime) -> datetime:
+    """The next 3:00 in Czechia, also across a change to or from summer time."""
+    at = now.astimezone(PRAGUE).replace(hour=REFRESH_HOUR, minute=0, second=0, microsecond=0)
+    if at.astimezone(UTC) <= now.astimezone(UTC):
+        at += timedelta(days=1)
+    return at.astimezone(UTC)
 
 
 class StoreData:
@@ -31,10 +40,10 @@ class StoreData:
         self,
         fallback: Path,
         fetch: Callable[[], bytes] = download_export,
-        today: Callable[[], date] = prague_today,
+        now: Callable[[], datetime] = prague_now,
     ) -> None:
         self._fetch = fetch
-        self._today = today
+        self._now = now
         self._current = StoreIndex(parse_export(fallback.read_bytes(), is_fallback=True))
 
     @property
@@ -45,7 +54,7 @@ class StoreData:
     def refresh(self) -> bool:
         """Download and check the export. If anything fails, keep the last good copy."""
         try:
-            new = parse_export(self._fetch(), self._today())
+            new = parse_export(self._fetch(), self._now().date())
         except (httpx.HTTPError, ExportError) as error:
             kept = self._current.data.exported_at
             log.error("Refresh failed, keeping data from %s: %s", kept, error)
@@ -56,11 +65,21 @@ class StoreData:
         return True
 
     def run(self, stop: threading.Event) -> None:
-        """Refresh now and then every hour, or sooner after a failure, until `stop` is set."""
+        """Refresh now and then every day at 3:00 until `stop` is set. Retry after a failure.
+
+        Checks the clock every minute instead of sleeping until 3:00, so that a computer
+        waking from sleep catches up at once.
+        """
+        due = self._now().astimezone(UTC)
         while not stop.is_set():
-            try:
-                ok = self.refresh()
-            except Exception:  # a bug here must not end the refresh for good
-                log.exception("Unexpected error during refresh")
-                ok = False
-            stop.wait(REFRESH_SECONDS if ok else RETRY_SECONDS)
+            now = self._now().astimezone(UTC)
+            if now >= due:
+                due = next_refresh(now) if self._refresh_safely() else now + RETRY
+            stop.wait(CHECK_SECONDS)
+
+    def _refresh_safely(self) -> bool:
+        try:
+            return self.refresh()
+        except Exception:  # a bug here must not end the refresh for good
+            log.exception("Unexpected error during refresh")
+            return False

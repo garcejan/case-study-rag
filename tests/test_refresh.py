@@ -1,18 +1,22 @@
 import json
 import threading
 from collections.abc import Callable
+from datetime import datetime, timedelta
 from typing import Any
 
 import httpx
 import pytest
-from conftest import SNAPSHOT, TODAY
+from conftest import SNAPSHOT
 
 from case_study_rag import refresh
-from case_study_rag.refresh import StoreData
+from case_study_rag.refresh import StoreData, next_refresh
+from case_study_rag.stores import PRAGUE
+
+NOW = datetime(2026, 12, 28, 13, tzinfo=PRAGUE)
 
 
 def store_data(fetch: Callable[[], bytes]) -> StoreData:
-    return StoreData(SNAPSHOT, fetch=fetch, today=lambda: TODAY)
+    return StoreData(SNAPSHOT, fetch=fetch, now=lambda: NOW)
 
 
 def test_starts_with_the_shipped_copy_and_replaces_it() -> None:
@@ -55,24 +59,50 @@ def test_download_refuses_an_error_page(monkeypatch: pytest.MonkeyPatch) -> None
     assert not StoreData(SNAPSHOT).refresh()
 
 
-def test_run_repeats_after_failures_and_unexpected_errors(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(refresh, "RETRY_SECONDS", 0.0)
+@pytest.mark.parametrize(
+    ("now", "expected"),
+    [
+        ("2026-12-28T13:00+01:00", "2026-12-29T03:00+01:00"),
+        ("2026-12-28T02:59+01:00", "2026-12-28T03:00+01:00"),
+        ("2026-12-28T03:00+01:00", "2026-12-29T03:00+01:00"),
+        ("2026-12-28T23:30+00:00", "2026-12-29T03:00+01:00"),  # already the 29th in Czechia
+        ("2027-03-27T12:00+01:00", "2027-03-28T03:00+02:00"),  # summer time starts
+        ("2027-10-30T12:00+02:00", "2027-10-31T03:00+01:00"),  # summer time ends
+    ],
+)
+def test_next_refresh_is_at_three_in_czechia(now: str, expected: str) -> None:
+    assert next_refresh(datetime.fromisoformat(now)) == datetime.fromisoformat(expected)
+
+
+def test_run_refreshes_at_start_retries_and_then_waits_for_three(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A clock that moves one minute per check replaces the real one."""
+    monkeypatch.setattr(refresh, "CHECK_SECONDS", 0.0)
+    clock = NOW
+    refreshed_at: list[str] = []
     stop = threading.Event()
-    calls = 0
+
+    def now() -> datetime:
+        return clock
 
     def fetch() -> bytes:
-        nonlocal calls
-        calls += 1
-        if calls == 1:
+        refreshed_at.append(f"{clock:%d. %H:%M}")
+        if len(refreshed_at) == 1:
             raise RuntimeError("bug")
-        if calls == 2:
+        if len(refreshed_at) == 2:
             return unavailable()
-        stop.set()
         return SNAPSHOT.read_bytes()
 
-    data = store_data(fetch)
-    thread = threading.Thread(target=data.run, args=(stop,))
-    thread.start()
-    thread.join(timeout=5)
-    assert not thread.is_alive()
-    assert calls == 3 and not data.current.data.is_fallback
+    def wait(timeout: float | None = None) -> bool:
+        nonlocal clock
+        clock += timedelta(minutes=1)
+        if len(refreshed_at) == 5:
+            stop.set()
+        return stop.is_set()
+
+    monkeypatch.setattr(stop, "wait", wait)
+    data = StoreData(SNAPSHOT, fetch=fetch, now=now)
+    data.run(stop)
+    assert refreshed_at == ["28. 13:00", "28. 13:05", "28. 13:10", "29. 03:00", "30. 03:00"]
+    assert not data.current.data.is_fallback

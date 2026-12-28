@@ -123,9 +123,9 @@ class _RawExport(BaseModel):
     premises: list[dict[str, Any]]
 
 
-def prague_today() -> date:
-    """Today in Czechia. Containers run in UTC, where the date changes later."""
-    return datetime.now(PRAGUE).date()
+def prague_now() -> datetime:
+    """The time in Czechia. Containers run in UTC, where the date changes later."""
+    return datetime.now(PRAGUE)
 
 
 def parse_export(
