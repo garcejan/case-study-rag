@@ -39,6 +39,15 @@ jobs:
       - name: Tests
         if: ${{ !cancelled() }}
         run: uv run --locked pytest
+      # From top to bottom, with the saved export and the fake model.
+      - name: Walkthrough notebook
+        if: ${{ !cancelled() }}
+        env:
+          SAVED_EXPORT: "1"
+          MODEL: fake
+        run: >
+          uv run --locked --group eda jupyter nbconvert --execute --to notebook
+          --output-dir "$RUNNER_TEMP" notebooks/02_walkthrough.ipynb
 
   image:
     name: Build, scan, deploy to a test cluster
