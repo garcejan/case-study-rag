@@ -108,6 +108,12 @@ def test_refuses_empty_and_very_long_questions(client: TestClient, question: str
     assert client.post("/ask", json={"question": question}).status_code == 422
 
 
+@pytest.fixture
+def no_pauses(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(web, "RETRY_AFTER", (0, 0))
+
+
+@pytest.mark.usefixtures("no_pauses")
 def test_explains_when_stores_is_down() -> None:
     def refuse(request: httpx.Request) -> httpx.Response:
         raise httpx.ConnectError("no route")
@@ -119,6 +125,33 @@ def test_explains_when_stores_is_down() -> None:
     assert TestClient(app).get("/stores.json").status_code == 503
     assert TestClient(app).get("/").status_code == 200
     assert TestClient(app).get("/readyz").status_code == 200
+
+
+@pytest.mark.usefixtures("no_pauses")
+@pytest.mark.parametrize(
+    ("error", "status", "calls"),
+    [
+        (httpx.ConnectError("the pod has just died"), 200, 3),
+        (httpx.ReadTimeout("slow"), 503, 1),  # a slow service must not get more work
+    ],
+)
+def test_tries_again_only_when_the_connection_fails(
+    stores_app: FastAPI, error: httpx.HTTPError, status: int, calls: int
+) -> None:
+    working, seen = httpx.ASGITransport(app=stores_app), []
+
+    class FailsTwice(httpx.AsyncBaseTransport):
+        async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
+            seen.append(request)
+            if len(seen) <= 2:
+                raise error
+            return await working.handle_async_request(request)
+
+    with TestClient(stores_app) as stores:
+        wait_until_ready(stores)
+        app = web.build_app("http://stores", transport=FailsTwice())
+        response = TestClient(app).post("/ask", json={"question": "Klatovy"})
+    assert (response.status_code, len(seen)) == (status, calls)
 
 
 def test_ready_only_after_the_first_download_attempt() -> None:

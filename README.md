@@ -118,6 +118,24 @@ To change the key or the model later, delete the old Secret first, then run both
 kubectl --context kind-o2-stores -n o2-assistant delete secret model
 ```
 
+## Update and roll back
+
+An update starts a new copy, waits until it is ready, and only then stops an old one. To update, deploy a newer image. To roll back, deploy the previous one:
+
+```bash
+deploy/deploy.sh IMAGE
+```
+
+See both under steady traffic, together with a version that cannot start. This takes about a minute and a half, uses a fake model, and counts every failed request:
+
+```bash
+python3 deploy/rollout_demo.py
+```
+
+`stores` runs in two copies. `web` runs in one, because it keeps conversations in memory. After an update of `web`, questions still work, but a follow-up no longer knows what it follows.
+
+## Check or remove
+
 Check the whole deployment, or remove the cluster. The check asks more than 30 questions, which also count towards the limits of your model:
 
 ```bash
