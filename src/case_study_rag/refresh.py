@@ -8,7 +8,8 @@ from pathlib import Path
 
 import httpx
 
-from case_study_rag.stores import Dataset, ExportError, parse_export, prague_today
+from case_study_rag.lookup import StoreIndex
+from case_study_rag.stores import ExportError, parse_export, prague_today
 
 log = logging.getLogger(__name__)
 
@@ -34,10 +35,10 @@ class StoreData:
     ) -> None:
         self._fetch = fetch
         self._today = today
-        self._current = parse_export(fallback.read_bytes(), is_fallback=True)
+        self._current = StoreIndex(parse_export(fallback.read_bytes(), is_fallback=True))
 
     @property
-    def current(self) -> Dataset:
+    def current(self) -> StoreIndex:
         """Read this once per request, so that one answer uses one version of the data."""
         return self._current
 
@@ -46,9 +47,11 @@ class StoreData:
         try:
             new = parse_export(self._fetch(), self._today())
         except (httpx.HTTPError, ExportError) as error:
-            log.error("Refresh failed, keeping data from %s: %s", self._current.exported_at, error)
+            kept = self._current.data.exported_at
+            log.error("Refresh failed, keeping data from %s: %s", kept, error)
             return False
-        self._current = new  # one assignment, so readers never see half an update
+        # Data and search index change in one assignment, so readers never see half an update.
+        self._current = StoreIndex(new)
         log.info("Loaded %d stores exported at %s", len(new.stores), new.exported_at)
         return True
 

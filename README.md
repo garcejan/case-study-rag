@@ -25,6 +25,8 @@ uv run pytest
 
 The first command covers linting, formatting and types, and scans staged changes for secrets. To run it on every commit, use `uv run pre-commit install`. That does not work on a computer where `core.hooksPath` is set, for example by a company secret scanner. Leave that setting alone and run the command by hand.
 
+The tests include a quality gate for the store lookup: it must find the right store for at least 95% of the questions in [questions.toml](tests/questions.toml).
+
 Every push runs them on GitHub ([ci.yml](.github/workflows/ci.yml)). Work on a branch, open a pull request, and merge only when the checks are green.
 
 For Kubernetes you also need Docker and [kind](https://kind.sigs.k8s.io/). This creates a cluster with one control-plane and two worker nodes:
