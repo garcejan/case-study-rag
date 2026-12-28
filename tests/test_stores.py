@@ -5,7 +5,7 @@ from typing import Any
 import pytest
 from conftest import SNAPSHOT, TODAY
 
-from case_study_rag.stores import Dataset, DayHours, ExportError, Hours, parse_export
+from case_study_rag.stores.export import Dataset, DayHours, ExportError, Hours, parse_export
 
 
 @pytest.fixture(scope="module")

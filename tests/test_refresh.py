@@ -8,9 +8,9 @@ import httpx
 import pytest
 from conftest import SNAPSHOT
 
-from case_study_rag import refresh
-from case_study_rag.refresh import StoreData, next_refresh
-from case_study_rag.stores import PRAGUE
+from case_study_rag.stores import refresh
+from case_study_rag.stores.export import PRAGUE
+from case_study_rag.stores.refresh import StoreData, next_refresh
 
 NOW = datetime(2026, 12, 28, 13, tzinfo=PRAGUE)
 

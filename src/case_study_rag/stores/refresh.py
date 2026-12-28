@@ -8,8 +8,8 @@ from pathlib import Path
 
 import httpx
 
-from case_study_rag.lookup import StoreIndex
-from case_study_rag.stores import PRAGUE, ExportError, parse_export, prague_now
+from case_study_rag.stores.export import PRAGUE, ExportError, parse_export, prague_now
+from case_study_rag.stores.lookup import StoreIndex
 
 log = logging.getLogger(__name__)
 

@@ -1,32 +1,10 @@
 """Store cards: the facts shown under an answer, straight from the store's record."""
 
 from collections.abc import Sequence
-from datetime import date, time
-from typing import Literal
+from datetime import date
 
-from pydantic import BaseModel
-
-from case_study_rag.stores import Store
-
-
-class CardDay(BaseModel):
-    date: date
-    # Both are empty when the store is closed.
-    opens: time | None
-    closes: time | None
-    # "regular" hours may be wrong on holidays, so the page shows a warning.
-    source: Literal["dated", "regular"]
-
-
-class StoreCard(BaseModel):
-    id: str
-    name: str
-    address: str
-    phone: str | None
-    email: str | None
-    days: list[CardDay]
-    url: str
-    map_link: str
+from case_study_rag.shared.api import CardDay, StoreCard
+from case_study_rag.stores.export import Store
 
 
 def make_card(store: Store, days: Sequence[date]) -> StoreCard:
@@ -38,10 +16,14 @@ def make_card(store: Store, days: Sequence[date]) -> StoreCard:
         address=address,
         phone=store.phone,
         email=store.email,
-        days=[_card_day(store, day) for day in days],
+        days=card_days(store, days),
         url=store.url,
         map_link=f"/map?store={store.id}",
     )
+
+
+def card_days(store: Store, days: Sequence[date]) -> list[CardDay]:
+    return [_card_day(store, day) for day in days]
 
 
 def _card_day(store: Store, day: date) -> CardDay:

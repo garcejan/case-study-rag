@@ -2,7 +2,7 @@ from datetime import date
 
 import pytest
 
-from case_study_rag.days import days_in
+from case_study_rag.stores.days import days_in
 
 MONDAY = date(2026, 12, 28)
 
