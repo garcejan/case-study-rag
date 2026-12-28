@@ -1,7 +1,7 @@
 [project]
 name = "case-study-rag"
 version = "0.1.0"
-description = "Add your description here"
+description = "O2 store assistant: questions and answers over the O2 store export, with a map"
 readme = "README.md"
 authors = [
     { name = "Jan Garcek", email = "honzagarcek@gmail.com" }
@@ -9,14 +9,17 @@ authors = [
 requires-python = ">=3.12"
 dependencies = []
 
-[project.scripts]
-case-study-rag = "case_study_rag:main"
-
 [build-system]
 requires = ["uv_build>=0.14.0,<0.15.0"]
 build-backend = "uv_build"
 
 [dependency-groups]
+dev = [
+    "mypy>=2.5.0",
+    "pre-commit>=4.7.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
 eda = [
     "ipykernel>=7.4.0",
     "jupyterlab>=4.7.0",
@@ -24,3 +27,27 @@ eda = [
     "nbconvert>=7.18.0",
     "pandas>=3.1.2",
 ]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+# Defaults plus: import order, likely bugs, modern syntax, simplifications, security
+extend-select = ["I", "B", "UP", "SIM", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"] # pytest uses plain asserts
+"notebooks/**" = ["S", "B905"] # exploration, not application code
+"store-finder/**" = ["S310"] # opens one fixed https address
+
+[tool.ruff.format]
+exclude = ["*.ipynb"] # keep the notebook's own layout
+
+[tool.mypy]
+strict = true
+files = ["src", "tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--strict-markers", "--strict-config"]
+filterwarnings = ["error"]
