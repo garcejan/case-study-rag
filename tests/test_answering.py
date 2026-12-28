@@ -98,7 +98,7 @@ def test_prompt_has_the_records_and_the_hours_of_the_day(chat: Callable[..., Cha
     prompt = session.model.seen[0][0].text
     assert "Dnes je po 28.12.2026" in prompt
     assert (
-        "[666] OC Hypermarket Albert (Cestlice), Obchodní 111, Praha; tel. +420 220 513 272"
+        "[666] OC Hypermarket Albert (prodejna v místě Cestlice), Obchodní 111, Praha; tel. +420 220 513 272"
         in prompt
     )
     assert "čt 31.12. 9:00-15:00" in prompt
@@ -108,7 +108,9 @@ def test_prompt_has_the_records_and_the_hours_of_the_day(chat: Callable[..., Cha
 def test_prompt_counts_the_stores_in_a_town(chat: Callable[..., Chat]) -> None:
     session = chat("Je jich 21.\nPRODEJNY: žádná")
     assert session.ask("Jaké prodejny máte v Praze?")["map_link"] == "/map?q=Praha"
-    assert "Počet prodejen, Praha: 21" in session.model.seen[0][0].text
+    prompt = session.model.seen[0][0].text
+    assert "Počet prodejen, Praha: 21" in prompt
+    assert prompt.count("(prodejna v místě") == 1  # only the store whose address says another place
 
 
 def test_follow_up_knows_the_store_and_the_history(chat: Callable[..., Chat]) -> None:

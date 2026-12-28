@@ -1,0 +1,191 @@
+main {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+#chat {
+  position: relative;
+  overflow-y: auto;
+}
+
+#start,
+#log,
+#form {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+button {
+  padding: 10px 16px;
+  font: inherit;
+  color: inherit;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--tint);
+}
+
+#new {
+  margin-left: auto;
+}
+
+/* Before the first question */
+
+#start {
+  padding-top: 10vh;
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: 32px;
+  line-height: 1.15;
+}
+
+#start p {
+  margin: 0 0 24px;
+  color: var(--muted);
+}
+
+#examples {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+#examples button {
+  min-height: 48px;
+  text-align: left;
+}
+
+/* Conversation */
+
+#log {
+  display: grid;
+  gap: 16px;
+}
+
+#log:empty {
+  display: none;
+}
+
+.question {
+  justify-self: end;
+  max-width: 85%;
+  margin: 8px 0 0;
+  padding: 10px 16px;
+  color: #fff;
+  background: var(--blue);
+  border-radius: 16px 16px 4px;
+  overflow-wrap: anywhere;
+}
+
+.answer {
+  display: grid;
+  gap: 12px;
+}
+
+.answer p {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.waiting,
+.note {
+  color: var(--muted);
+}
+
+.failed {
+  color: #b3122f;
+}
+
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 24px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.card h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.card dl {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-content: start;
+  gap: 0 12px;
+  margin: 0;
+}
+
+.card dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+.card small {
+  display: block;
+}
+
+.links {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+}
+
+.links a {
+  padding: 8px 0;
+  overflow-wrap: anywhere;
+}
+
+.links a:first-child {
+  font-weight: 600;
+}
+
+.more {
+  justify-self: start;
+}
+
+/* Question box */
+
+#form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+#send {
+  color: #fff;
+  background: var(--blue);
+  border-color: var(--blue);
+}
+
+#send:hover {
+  background: #003ecb;
+}
+
+#send:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+@media (max-width: 520px) {
+  .card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .card dl {
+    justify-content: start;
+  }
+}

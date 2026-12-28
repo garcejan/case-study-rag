@@ -4,12 +4,19 @@ import os
 import threading
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
-from datetime import datetime, time, timedelta
+from datetime import date, datetime, time, timedelta
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 
-from case_study_rag.shared.api import FindRequest, FindResponse, FoundStore, this_pod
+from case_study_rag.shared.api import (
+    FindRequest,
+    FindResponse,
+    FoundStore,
+    MapResponse,
+    MapStore,
+    this_pod,
+)
 from case_study_rag.shared.logs import log_requests, serve, set_up_logs
 from case_study_rag.stores.cards import card_days, make_card
 from case_study_rag.stores.days import days_in
@@ -71,7 +78,7 @@ def build_app(data: StoreData, now: Callable[[], datetime]) -> FastAPI:
         today = now().date()
         asked = days_in(request.question, today)
         days = asked or [day for day in request.previous_days if day >= today] or [today]
-        week = [today + timedelta(days=n) for n in range(7)]
+        week = _week(today)
         return FindResponse(
             stores=[
                 FoundStore(
@@ -92,4 +99,27 @@ def build_app(data: StoreData, now: Callable[[], datetime]) -> FastAPI:
             served_by=this_pod(),
         )
 
+    @app.get("/stores.json")
+    def all_stores() -> MapResponse:
+        """Every store, for the map."""
+        dataset = data.current.data
+        week = _week(now().date())
+        return MapResponse(
+            stores=[
+                MapStore(
+                    card=make_card(store, week),
+                    city=store.city,
+                    latitude=store.latitude,
+                    longitude=store.longitude,
+                )
+                for store in dataset.stores.values()
+            ],
+            exported_at=dataset.exported_at,
+            is_fallback=dataset.is_fallback,
+        )
+
     return app
+
+
+def _week(today: date) -> list[date]:
+    return [today + timedelta(days=n) for n in range(7)]

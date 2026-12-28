@@ -4,6 +4,7 @@ from datetime import date
 from itertools import groupby
 
 from case_study_rag.shared.api import CardDay, FindResponse, FoundStore
+from case_study_rag.shared.text import fold
 
 _WEEKDAYS = ["po", "út", "st", "čt", "pá", "so", "ne"]
 
@@ -14,7 +15,6 @@ Pravidla:
 - Odpovídej jen podle záznamů níže. Telefon, e-mail ani otevírací dobu si nikdy nevymýšlej.
 - Odpověz v jedné až třech větách. Uveď název a adresu prodejny.
 - Záznamy vybralo vyhledávání, takže některé s otázkou nesouvisí. Pokud žádná prodejna není v místě, na které se otázka ptá, řekni, že tam prodejnu O2 nemáme.
-- V závorce za názvem je místo, pod kterým O2 prodejnu vede. Platí i tehdy, když je v adrese jiné město: (Cestlice) je prodejna v Čestlicích.
 - Pražské čtvrti v záznamech nejsou. Urči je podle ulice nebo názvu obchodního centra. Když se otázka ptá na Prahu obecně, řekni, kolik prodejen tam je, a zeptej se na část města.
 - Když se otázka ptá na určitý den, uveď hodiny jen pro ten den. Časy piš ve tvaru 9:00.
 - "běžně" znamená obvyklou dobu, která o svátcích nemusí platit. Upozorni na to.
@@ -43,9 +43,20 @@ def system_prompt(found: FindResponse, previous: list[str], *, english: bool) ->
 def _record(store: FoundStore, asked: list[date]) -> str:
     card = store.card
     return (
-        f"[{card.id}] {card.name} ({store.label}), {card.address}; tel. {card.phone or 'neuveden'}; "
+        f"[{card.id}] {card.name}{_elsewhere(store)}, {card.address}; tel. {card.phone or 'neuveden'}; "
         f"{card.email or 'e-mail neuveden'}; {_hours(store.hours(asked))}"
     )
+
+
+def _elsewhere(store: FoundStore) -> str:
+    """O2's own name for the place, if the address says another one. Now only Čestlice.
+
+    The others are short forms of the same town ("KVary" for Karlovy Vary), and small
+    models copied them into answers.
+    """
+    if fold(store.label)[:1] in ("", fold(store.city)[:1]):
+        return ""
+    return f" (prodejna v místě {store.label})"
 
 
 def _hours(days: list[CardDay]) -> str:

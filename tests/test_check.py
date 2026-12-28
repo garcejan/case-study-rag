@@ -73,6 +73,9 @@ def test_store_name_is_enough_only_for_the_right_town(find: Find) -> None:
         ("Klatovy. PRODEJNY: 858.", "Klatovy.", ["858"]),
         ("Klatovy.\n**PRODEJNY:** 858", "Klatovy.", ["858"]),
         ("Klatovy, Domažlická 909. PRODEJNY: žádná", "Klatovy, Domažlická 909.", ["858"]),
+        ("[858] Klatovy.\nPRODEJNY: 858", "Klatovy.", ["858"]),
+        ("Volejte 602 432 275.", "Volejte 602 432 275.", ["858"]),
+        ("Pište na klatovy@o2.cz.", "Pište na klatovy@o2.cz.", ["858"]),
         ("Je to Domažlická 909", "Je to Domažlická 909", ["858"]),
         ("Nemáme.\nPRODEJNY: 123", "Nemáme.", []),  # a number that was not sent
         ("Nemáme.\nPRODEJNY: žádná", "Nemáme.", []),
