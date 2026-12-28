@@ -1,0 +1,123 @@
+main {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 380px minmax(0, 1fr);
+}
+
+aside {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--line);
+}
+
+form {
+  position: relative;
+  padding: 16px;
+}
+
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+small {
+  display: block;
+}
+
+#suggestions {
+  position: absolute;
+  z-index: 2;
+  left: 16px;
+  right: 16px;
+  max-height: 60dvh;
+  overflow-y: auto;
+  margin-top: 4px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px #0b184026;
+}
+
+#suggestions li {
+  padding: 9px 14px;
+  cursor: pointer;
+}
+
+#suggestions li:hover,
+#suggestions [aria-selected=true] {
+  background: var(--tint);
+}
+
+#status {
+  margin: 0;
+  padding: 0 16px 10px;
+  color: var(--muted);
+}
+
+#stores {
+  flex: 1;
+  overflow-y: auto;
+  border-top: 1px solid var(--line);
+}
+
+#stores button {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 16px;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+
+#stores button:hover {
+  background: var(--tint);
+}
+
+#stores button:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+}
+
+#stores b {
+  white-space: nowrap;
+  color: var(--blue);
+}
+
+.maplibregl-popup-content {
+  padding: 14px 32px 14px 16px;
+  font: 14px/1.5 system-ui, sans-serif;
+  color: var(--text);
+}
+
+.maplibregl-popup-content dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 12px;
+  margin: 6px 0;
+}
+
+.maplibregl-popup-content dd {
+  margin: 0;
+}
+
+.maplibregl-popup-content a {
+  display: block;
+}
+
+@media (max-width: 700px) {
+  main {
+    grid-template: minmax(0, 1fr) minmax(0, 1fr) / minmax(0, 1fr);
+  }
+
+  aside {
+    border: 0;
+  }
+}

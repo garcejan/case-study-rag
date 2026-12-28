@@ -1,0 +1,97 @@
+/* Colours, type and the top bar, used by both pages. */
+
+:root {
+  --blue: #0050ff;
+  --text: #0b1840;
+  --muted: #56607c;
+  --line: #dde2ee;
+  --tint: #eef3ff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  font: 16px/1.5 system-ui, sans-serif;
+  color: var(--text);
+  background: #fff;
+  overflow: hidden; /* the parts inside scroll, not the page */
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+header strong {
+  margin-right: 12px;
+  font-size: 18px;
+}
+
+header a {
+  padding: 10px 14px;
+  border-radius: 8px;
+  color: inherit;
+  text-decoration: none;
+}
+
+header a:hover {
+  background: var(--tint);
+}
+
+header [aria-current] {
+  color: var(--blue);
+  font-weight: 600;
+  background: var(--tint);
+}
+
+a {
+  color: var(--blue);
+}
+
+input {
+  width: 100%;
+  padding: 12px 14px;
+  font: inherit;
+  color: inherit;
+  background: #fff;
+  border: 1px solid #8a94ae;
+  border-radius: 8px;
+}
+
+:focus-visible,
+input:focus {
+  outline: 2px solid var(--blue);
+  outline-offset: -1px;
+}
+
+@media (max-width: 520px) {
+  header {
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 8px 12px;
+  }
+
+  header strong {
+    margin-right: 0;
+    font-size: 16px;
+  }
+
+  header a,
+  header button {
+    padding: 10px 8px;
+  }
+}
+
+small {
+  font-size: 14px;
+  color: var(--muted);
+}

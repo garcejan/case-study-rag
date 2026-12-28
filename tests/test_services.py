@@ -2,6 +2,7 @@
 
 import json
 import logging
+import re
 import threading
 import time
 from collections.abc import Iterator
@@ -58,6 +59,30 @@ def test_card_has_the_hours_of_the_day_asked_about(client: TestClient) -> None:
     assert (day["date"], day["closes"]) == ("2026-12-31", "15:00:00")
 
 
+def test_map_gets_every_store_with_a_week_of_hours(client: TestClient) -> None:
+    answer = client.get("/stores.json").json()
+    stores = {store["card"]["id"]: store for store in answer["stores"]}
+    assert len(stores) == 139
+    assert all(48 < s["latitude"] < 52 and 12 < s["longitude"] < 19 for s in stores.values())
+    days = stores["666"]["card"]["days"]
+    assert [day["date"] for day in days][::6] == ["2026-12-28", "2027-01-03"]
+    assert days[3]["closes"] == "15:00:00"
+    assert not any("&amp;" in store["card"]["name"] for store in stores.values())
+
+
+@pytest.mark.parametrize(("path", "script"), [("/", "chat.js"), ("/map", "map.js")])
+def test_pages_load_only_files_that_exist(client: TestClient, path: str, script: str) -> None:
+    page = client.get(path)
+    assert page.status_code == 200
+    assert "default-src 'self'" in page.headers["Content-Security-Policy"]
+    files = re.findall(r'(?:src|href)="(/static/[^"]+)"', page.text)
+    assert f"/static/{script}" in files
+    for file in [*files, "/static/shared.js"]:
+        response = client.get(file)
+        assert response.status_code == 200, file
+        assert response.headers["Cache-Control"] == "no-cache"  # an update shows at once
+
+
 def test_question_about_praha_shows_a_few_of_its_stores(client: TestClient) -> None:
     answer = client.post("/ask", json={"question": "Jaké prodejny máte v Praze?"}).json()
     assert 0 < len(answer["cards"]) <= MAX_CARDS
@@ -91,6 +116,8 @@ def test_explains_when_stores_is_down() -> None:
     response = TestClient(app).post("/ask", json={"question": "Klatovy"})
     assert response.status_code == 503
     assert "try again" in response.json()["detail"]
+    assert TestClient(app).get("/stores.json").status_code == 503
+    assert TestClient(app).get("/").status_code == 200
     assert TestClient(app).get("/readyz").status_code == 200
 
 

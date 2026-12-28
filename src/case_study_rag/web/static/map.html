@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="cs">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prodejny O2 na mapě</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.23.1/dist/maplibre-gl.css">
+  <link rel="stylesheet" href="/static/shared.css">
+  <link rel="stylesheet" href="/static/map.css">
+</head>
+
+<body>
+  <header>
+    <strong>Prodejny O2</strong>
+    <a href="/">Dotazy</a>
+    <a href="/map" aria-current="page">Mapa</a>
+  </header>
+  <main>
+    <aside>
+      <form id="form" role="search">
+        <input id="search" type="search" placeholder="Obec nebo prodejna, např. Sušice" autocomplete="off"
+          aria-label="Obec nebo prodejna" role="combobox" aria-autocomplete="list" aria-expanded="false"
+          aria-controls="suggestions">
+        <ul id="suggestions" role="listbox" aria-label="Návrhy" hidden></ul>
+      </form>
+      <p id="status" role="status">Načítám prodejny…</p>
+      <ul id="stores"></ul>
+    </aside>
+    <div id="map"></div>
+  </main>
+  <script type="module" src="/static/map.js"></script>
+</body>
+
+</html>

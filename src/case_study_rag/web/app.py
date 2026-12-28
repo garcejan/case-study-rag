@@ -1,4 +1,4 @@
-"""The `web` service: takes a question and answers it."""
+"""The `web` service: the chat page, the map and the answers."""
 
 import logging
 import os
@@ -6,7 +6,7 @@ from urllib.parse import quote
 from uuid import uuid4
 
 import httpx
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Response
 from langchain_core.language_models import BaseChatModel
 
 from case_study_rag.answering.assistant import Assistant, Turn
@@ -14,6 +14,7 @@ from case_study_rag.answering.limits import RateLimit, Sessions
 from case_study_rag.answering.models import make_model
 from case_study_rag.shared.api import AskRequest, AskResponse, FindRequest, FindResponse, this_pod
 from case_study_rag.shared.logs import REQUEST_ID, log_requests, request_id, serve, set_up_logs
+from case_study_rag.web.pages import add_pages
 
 STORES_TIMEOUT = httpx.Timeout(5.0, connect=1.0)
 QUESTIONS_PER_MINUTE = 20
@@ -55,25 +56,27 @@ def build_app(
     app = FastAPI(title="O2 store assistant")
     log_requests(app, trust_request_id=False)
 
-    async def find(request: FindRequest) -> FindResponse:
-        # A new client per question means a new connection, so Kubernetes can pick a
-        # different `stores` pod each time. A reused connection would stay with one pod.
+    async def call_stores(method: str, path: str, json: object = None) -> bytes:
+        # A new client per call means a new connection, so Kubernetes can pick a different
+        # `stores` pod each time. A reused connection would stay with one pod.
         try:
             async with httpx.AsyncClient(
                 base_url=stores_url, timeout=STORES_TIMEOUT, transport=transport
             ) as client:
-                response = await client.post(
-                    "/find",
-                    json=request.model_dump(mode="json"),
-                    headers={REQUEST_ID: request_id.get() or ""},
+                response = await client.request(
+                    method, path, json=json, headers={REQUEST_ID: request_id.get() or ""}
                 )
                 response.raise_for_status()
-                return FindResponse.model_validate_json(response.content)
-        except (httpx.HTTPError, ValueError) as error:
-            log.error("stores service failed: %r", error)
-            raise HTTPException(
-                503, "Store data is not available right now. Please try again in a moment."
-            ) from error
+                return response.content
+        except httpx.HTTPError as error:
+            raise _stores_failed(error) from error
+
+    async def find(request: FindRequest) -> FindResponse:
+        content = await call_stores("POST", "/find", request.model_dump(mode="json"))
+        try:
+            return FindResponse.model_validate_json(content)
+        except ValueError as error:
+            raise _stores_failed(error) from error
 
     assistant = Assistant(find, model, timeout=model_timeout, calls_per_minute=calls_per_minute)
     limit = RateLimit(QUESTIONS_PER_MINUTE, seconds=60)
@@ -115,7 +118,20 @@ def build_app(
             stores=found.served_by,
         )
 
+    @app.get("/stores.json")
+    async def stores_json() -> Response:
+        """Store data for the map, from the same copy that answers questions."""
+        return Response(await call_stores("GET", "/stores.json"), media_type="application/json")
+
+    add_pages(app)
     return app
+
+
+def _stores_failed(error: Exception) -> HTTPException:
+    log.error("stores service failed: %r", error)
+    return HTTPException(
+        503, "Store data is not available right now. Please try again in a moment."
+    )
 
 
 def _map_link(turn: Turn) -> str:

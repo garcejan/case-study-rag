@@ -70,6 +70,19 @@ class FindResponse(BaseModel):
     asked_days: list[date] = []  # empty if the question names no day
 
 
+class MapStore(BaseModel):
+    card: StoreCard  # with the hours of the coming seven days
+    city: str
+    latitude: float
+    longitude: float
+
+
+class MapResponse(BaseModel):
+    stores: list[MapStore]
+    exported_at: datetime
+    is_fallback: bool
+
+
 class AskRequest(BaseModel):
     question: str = Field(min_length=1, max_length=MAX_QUESTION)
     # Returned with the first answer. Send it back to continue the same conversation.

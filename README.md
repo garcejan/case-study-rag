@@ -1,24 +1,18 @@
-# Store finder
+# O2 store assistant
 
-A map of O2 stores. Search for a store, or type any Czech town or village to list the stores by distance.
-
-```bash
-uv run store-finder/server.py
-```
-
-Then open http://localhost:8000. It needs an internet connection: stores come from the live O2 export, the map from OpenFreeMap, and place names from the public Photon geocoder (typed searches are sent to photon.komoot.io).
+Ask about O2 stores in Czech or English, or find them on a map. Answers come from O2's public store export: addresses, phone numbers, e-mails and opening hours. This is a sample project, not an official O2 service.
 
 # Where things are
 
 ```
 src/case_study_rag/
-  web/        the web service: takes questions at /ask
+  web/        the web service: chat page, map, /ask
   answering/  scope check, prompt, model, answer check, limits
   stores/     the stores service: O2 export, daily refresh, store lookup, store cards
   shared/     messages between the two services, logs, text helpers
 tests/        tests and the question set
 deploy/       Kubernetes files, deploy script, smoke test
-store-finder/ the map
+store-finder/ the first version of the map, now replaced by /map
 ```
 
 # Development
@@ -44,7 +38,9 @@ Every push runs them on GitHub ([ci.yml](.github/workflows/ci.yml)). Work on a b
 
 On `master` the pipeline also publishes the image to GitHub's container registry, tagged with the commit.
 
-# Ask questions on your computer
+# Try it on your computer
+
+The app has two pages: a chat at `/` and a map at `/map`. Each answer links to its store on the map.
 
 Every question takes the same way, with at most one model call:
 
@@ -69,11 +65,15 @@ SNAPSHOT=data/raw/export_2026-12-28.json PORT=8001 uv run o2-stores
 STORES_URL=http://localhost:8001 PORT=8002 uv run --env-file .env o2-web
 ```
 
+Then open http://localhost:8002. Follow-ups such as "a v sobotu?" work too. The server forgets a conversation after 30 idle minutes or a restart.
+
+The map needs an internet connection: its library comes from unpkg.com and the map itself from OpenFreeMap. Place names typed into its search go to the public Photon geocoder at photon.komoot.io.
+
+Without the page, ask at `/ask`. To continue a conversation, send back the `conversation` value from the answer:
+
 ```bash
 curl -s localhost:8002/ask -H 'Content-Type: application/json' -d '{"question": "Jaké je telefonní číslo pro čestlickou pobočku O2?"}'
 ```
-
-To ask a follow-up such as "a v sobotu?", send the `conversation` value from the answer along with the next question. Conversations are forgotten after 30 idle minutes or a restart.
 
 # Run it on Kubernetes
 
@@ -96,7 +96,7 @@ docker build -t o2-store-assistant:dev .
 deploy/deploy.sh o2-store-assistant:dev
 ```
 
-Ask a question. The answer also says which pod and node each part ran on:
+Open http://localhost:8080, or ask from the command line. The answer then also says which pod and node each part ran on:
 
 ```bash
 curl -s localhost:8080/ask -H 'Content-Type: application/json' -d '{"question": "Kdy má otevřeno O2 v Klatovech ve středu?"}'

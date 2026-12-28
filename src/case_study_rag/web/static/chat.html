@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="cs">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prodejny O2: zeptejte se</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/shared.css">
+  <link rel="stylesheet" href="/static/chat.css">
+</head>
+
+<body>
+  <header>
+    <strong>Prodejny O2</strong>
+    <a href="/" aria-current="page">Dotazy</a>
+    <a href="/map">Mapa</a>
+    <button id="new" type="button" hidden>Začít znovu</button>
+  </header>
+  <main>
+    <div id="chat">
+      <section id="start">
+        <h1>Na co se chcete zeptat?</h1>
+        <p>Najdu adresu, telefon, e-mail i otevírací dobu prodejen O2. You can also ask in English.</p>
+        <div id="examples">
+          <button type="button">Jaké je telefonní číslo pro čestlickou pobočku O2?</button>
+          <button type="button">Do kolika mají na Silvestra otevřeno v Klatovech?</button>
+          <button type="button">Které prodejny v Brně mají otevřeno v neděli?</button>
+          <button type="button">What are the opening hours of the O2 store in Tábor?</button>
+        </div>
+        <small>Ukázkový projekt, ne oficiální služba O2.</small>
+      </section>
+      <div id="log" role="log" aria-label="Konverzace"></div>
+    </div>
+    <form id="form">
+      <input id="question" maxlength="500" placeholder="Napište dotaz" aria-label="Dotaz" autocomplete="off" autofocus>
+      <button id="send">Odeslat</button>
+    </form>
+  </main>
+  <script type="module" src="/static/chat.js"></script>
+</body>
+
+</html>

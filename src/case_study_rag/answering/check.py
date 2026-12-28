@@ -9,6 +9,7 @@ from datetime import date
 from case_study_rag.shared.api import FoundStore
 from case_study_rag.shared.text import fold
 
+_NUMBER = re.compile(r"\[\d+\] ?")  # copied from a record, means nothing to the user
 # Small models often put it at the end of a sentence instead of on its own line.
 _STORES_LINE = re.compile(r"\W*\bPRODEJNY\b\W*:([^\n]*)")
 
@@ -38,16 +39,30 @@ class Parsed:
 def parse_answer(answer: str, sent: Sequence[FoundStore]) -> Parsed:
     """Split off "PRODEJNY: 666" and find the stores it names among those that were sent.
 
-    If it names none, look for a store's street or label in the answer, then for its name.
+    If it names none, look for a store's street or label in the answer, then for its
+    phone or e-mail, then for its name.
     """
     named = [id_ for line in _STORES_LINE.findall(answer) for id_ in re.findall(r"\d+", line)]
-    text = _STORES_LINE.sub(_end_of_sentence, answer).strip()
+    text = _STORES_LINE.sub(_end_of_sentence, _NUMBER.sub("", answer)).strip()
     stores = (
         [store for store in sent if store.card.id in named]
         or [s for s in sent if _mentions(text, s.card.address.rsplit(",", 1)[0], s.label)]
+        or [store for store in sent if _quotes_contact(text, store)]
         or [s for s in _with_telling_name(sent) if _mentions(text, s.card.name)]
     )
     return Parsed(text, stores)
+
+
+def _quotes_contact(text: str, store: FoundStore) -> bool:
+    numbers = {_digits(phone) for phone in _PHONE.findall(text)}
+    emails = {email.lower() for email in _EMAIL.findall(text)}
+    phone, email = store.card.phone, store.card.email
+    return bool((phone and _digits(phone) in numbers) or (email and email.lower() in emails))
+
+
+def _digits(phone: str) -> str:
+    """The number without spaces and country code."""
+    return re.sub(r"\D", "", phone)[-9:]
 
 
 def _with_telling_name(sent: Sequence[FoundStore]) -> list[FoundStore]:
@@ -84,7 +99,7 @@ def problems(parsed: Parsed, sent: Sequence[FoundStore], asked: Sequence[date]) 
     open_minutes = {
         time.hour * 60 + time.minute for day in days for time in (day.opens, day.closes) if time
     }
-    phones = {re.sub(r"\D", "", store.card.phone or "")[-9:] for store in stores}
+    phones = {_digits(store.card.phone or "") for store in stores}
     emails = {(store.card.email or "").lower() for store in stores}
     found: list[str] = []
 
@@ -99,7 +114,7 @@ def problems(parsed: Parsed, sent: Sequence[FoundStore], asked: Sequence[date]) 
             found.append(f"e-mail {email}")
     times, text = _exact_times(_EMAIL.sub(" ", text))
     for phone in _PHONE.findall(text):
-        if re.sub(r"\D", "", phone)[-9:] not in phones:
+        if _digits(phone) not in phones:
             found.append(f"phone {phone}")
     text = fold(_PHONE.sub(" ", text).replace("–", "-"))
 

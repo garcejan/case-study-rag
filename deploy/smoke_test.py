@@ -53,6 +53,10 @@ if "--fixed-date" in sys.argv:
     card = ask("Do kolika je na Silvestra otevřeno v Čestlicích?")["cards"][0]
     check("closes early on 31 December", card["days"][0]["closes"] == "15:00:00", card["days"])
 
+for path, expected in [("/", "chat.js"), ("/map", "map.js"), ("/stores.json", '"id":"666"')]:
+    with urllib.request.urlopen(URL + path, timeout=10) as response:  # noqa: S310
+        check(f"{path} works", expected in response.read().decode())
+
 answers = [ask("Kdy má otevřeno O2 v Klatovech ve středu?") for _ in range(30)]
 check("Klatovy store in all 30 answers", all(a["cards"][0]["id"] == "858" for a in answers))
 
