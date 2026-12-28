@@ -49,7 +49,7 @@ Every question takes the same way, with at most one model call:
 3. **Model.** It gets only those records and writes a short answer.
 4. **Answer check.** Code compares phones, e-mails and times with the records. If one is wrong, the user sees only the store cards. If the model fails, the same.
 
-Copy `.env.example` to `.env`. It is set up for [Ollama](https://ollama.com/) with the small model `gemma3:4b`, which needs no key. Claude and Gemini are in there too.
+Copy `.env.example` to `.env`. It is set up for Gemini: add your key from [Google AI Studio](https://aistudio.google.com/apikey) as `GOOGLE_API_KEY`, without quotes. On the free tier, Google may use the questions to improve its products. Claude and [Ollama](https://ollama.com/), which runs on your computer without a key, are in there too.
 
 ```bash
 cp .env.example .env
@@ -102,7 +102,7 @@ Open http://localhost:8080, or ask from the command line. The answer then also s
 curl -s localhost:8080/ask -H 'Content-Type: application/json' -d '{"question": "Kdy má otevřeno O2 v Klatovech ve středu?"}'
 ```
 
-Without a model, the answer is only store cards. To add one, put a hosted model and its key in `.env` and store them as a Kubernetes Secret. Ollama on your computer is not reachable from the cluster.
+Without a model, the answer is only store cards. To add one, fill in `.env` as above and store it as a Kubernetes Secret. Ollama on your computer is not reachable from the cluster.
 
 ```bash
 kubectl --context kind-o2-stores -n o2-assistant create secret generic model --from-env-file=.env
@@ -112,7 +112,13 @@ kubectl --context kind-o2-stores -n o2-assistant create secret generic model --f
 kubectl --context kind-o2-stores -n o2-assistant rollout restart deployment/web
 ```
 
-Check the whole deployment, or remove the cluster:
+To change the key or the model later, delete the old Secret first, then run both commands again:
+
+```bash
+kubectl --context kind-o2-stores -n o2-assistant delete secret model
+```
+
+Check the whole deployment, or remove the cluster. The check asks more than 30 questions, which also count towards the limits of your model:
 
 ```bash
 python3 deploy/smoke_test.py

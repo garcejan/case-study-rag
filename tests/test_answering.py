@@ -105,6 +105,12 @@ def test_prompt_has_the_records_and_the_hours_of_the_day(chat: Callable[..., Cha
     assert prompt.endswith("Odpověz česky.")
 
 
+def test_english_question_asks_for_an_english_answer(chat: Callable[..., Chat]) -> None:
+    session = chat("Until 15:00.\nPRODEJNY: 666")
+    session.ask("Until what time is the Čestlice store open tomorrow?")
+    assert "Write the whole answer in English" in session.model.seen[0][0].text.splitlines()[-1]
+
+
 def test_prompt_counts_the_stores_in_a_town(chat: Callable[..., Chat]) -> None:
     session = chat("Je jich 21.\nPRODEJNY: žádná")
     assert session.ask("Jaké prodejny máte v Praze?")["map_link"] == "/map?q=Praha"
