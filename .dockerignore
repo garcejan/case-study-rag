@@ -1,0 +1,8 @@
+# Only what the image needs
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!src
+!data/raw/export_2026-12-28.json
+**/__pycache__

@@ -1,0 +1,60 @@
+"""Ask the running cluster real questions. Needs only Python.
+
+    python3 deploy/smoke_test.py [--fixed-date] [URL]
+
+--fixed-date also checks answers that are only right for the saved export (overlay "ci").
+"""
+
+import json
+import sys
+import time
+import urllib.error
+import urllib.request
+from typing import Any
+
+args = [arg for arg in sys.argv[1:] if arg != "--fixed-date"]
+URL = args[0] if args else "http://localhost:8080"
+
+
+def ask(question: str) -> dict[str, Any]:
+    request = urllib.request.Request(  # noqa: S310 - the address comes from whoever runs this
+        f"{URL}/ask",
+        json.dumps({"question": question}).encode(),
+        {"Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(request, timeout=10) as response:  # noqa: S310
+        answer: dict[str, Any] = json.load(response)
+        return answer
+
+
+def first_answer(question: str) -> dict[str, Any]:
+    """The port opens a moment after the pods are ready."""
+    for _ in range(30):
+        try:
+            return ask(question)
+        except (urllib.error.URLError, ConnectionError):
+            time.sleep(1)
+    return ask(question)
+
+
+def check(what: str, ok: bool, detail: object = "") -> None:
+    print("ok  " if ok else "FAIL", what, detail)
+    if not ok:
+        sys.exit(1)
+
+
+answer = first_answer("jaké je telefonní číslo pro čestlickou pobočku O2?")
+card = answer["cards"][0]
+check("phone number of the Čestlice store", card["phone"] == "+420 220 513 272", card["name"])
+
+if "--fixed-date" in sys.argv:
+    card = ask("Do kolika je na Silvestra otevřeno v Čestlicích?")["cards"][0]
+    check("closes early on 31 December", card["days"][0]["closes"] == "15:00:00", card["days"])
+
+answers = [ask("Kdy má otevřeno O2 v Klatovech ve středu?") for _ in range(30)]
+check("Klatovy store in all 30 answers", all(a["cards"][0]["id"] == "858" for a in answers))
+
+web = {a["web"]["node"] for a in answers}
+stores = {a["stores"]["pod"]: a["stores"]["node"] for a in answers}
+check("both copies of stores answered, on different nodes", len(set(stores.values())) == 2, stores)
+check("web called a stores pod on another node", bool(set(stores.values()) - web), f"web: {web}")

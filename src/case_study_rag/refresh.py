@@ -44,6 +44,7 @@ class StoreData:
     ) -> None:
         self._fetch = fetch
         self._now = now
+        self.tried = False  # becomes True after the first download, whether it worked or not
         self._current = StoreIndex(parse_export(fallback.read_bytes(), is_fallback=True))
 
     @property
@@ -83,3 +84,5 @@ class StoreData:
         except Exception:  # a bug here must not end the refresh for good
             log.exception("Unexpected error during refresh")
             return False
+        finally:
+            self.tried = True
