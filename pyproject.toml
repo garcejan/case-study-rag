@@ -1,0 +1,26 @@
+[project]
+name = "case-study-rag"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Jan Garcek", email = "honzagarcek@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+case-study-rag = "case_study_rag:main"
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+eda = [
+    "ipykernel>=7.4.0",
+    "jupyterlab>=4.7.0",
+    "matplotlib>=3.11.2",
+    "nbconvert>=7.18.0",
+    "pandas>=3.1.2",
+]
