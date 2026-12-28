@@ -17,9 +17,9 @@ def store_data(fetch: Callable[[], bytes]) -> StoreData:
 
 def test_starts_with_the_shipped_copy_and_replaces_it() -> None:
     data = store_data(SNAPSHOT.read_bytes)
-    assert data.current.is_fallback
+    assert data.current.data.is_fallback
     assert data.refresh()
-    assert not data.current.is_fallback
+    assert not data.current.data.is_fallback
 
 
 def test_new_export_replaces_the_old_one(export: dict[str, Any]) -> None:
@@ -27,7 +27,7 @@ def test_new_export_replaces_the_old_one(export: dict[str, Any]) -> None:
     data.refresh()
     export["premises"][0]["name"] = "Moved store"
     data.refresh()
-    assert data.current.stores["656"].name == "Moved store"
+    assert data.current.data.stores["656"].name == "Moved store"
 
 
 def unavailable() -> bytes:
@@ -75,4 +75,4 @@ def test_run_repeats_after_failures_and_unexpected_errors(monkeypatch: pytest.Mo
     thread.start()
     thread.join(timeout=5)
     assert not thread.is_alive()
-    assert calls == 3 and not data.current.is_fallback
+    assert calls == 3 and not data.current.data.is_fallback

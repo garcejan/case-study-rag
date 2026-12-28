@@ -1,0 +1,402 @@
+# Questions for the store lookup, written before the search was tuned.
+# "stores" lists the ids that must be among the stores sent to the model.
+# "previous" holds the ids from the previous answer, for follow-up questions.
+# Fix a miss by its general cause, not by adding the missed word.
+
+# --- Phone and e-mail
+
+[[question]]
+text = "Potřebuji telefon na pobočku v Domažlicích"
+stores = ["856"]
+
+[[question]]
+text = "jake je telefonni cislo na O2 ve Zdaru nad Sazavou"
+stores = ["788"]
+
+[[question]]
+text = "Můžete mi dát kontakt na prodejnu v Rožnově?"
+stores = ["910"]
+
+[[question]]
+text = "Jaký e-mail má prodejna v Uherském Hradišti?"
+stores = ["902"]
+
+[[question]]
+text = "email na třeboňskou... pardon, třebíčskou prodejnu"
+stores = ["786"]
+
+[[question]]
+text = "Phone number for the O2 store in Olomouc City mall"
+stores = ["714"]
+
+[[question]]
+text = "What's the e-mail of your shop in Cesky Krumlov?"
+stores = ["860"]
+
+[[question]]
+text = "telefon O2 Novo Plaza"
+stores = ["914"]
+
+[[question]]
+text = "číslo na prodejnu v Brandýse"
+stores = ["800"]
+
+[[question]]
+text = "Jak se dovolám na pobočku v Kralupech?"
+stores = ["896"]
+
+[[question]]
+text = "kontakt na jablonecké O2"
+stores = ["818"]
+
+# --- Opening hours
+
+[[question]]
+text = "Do kolika mají dneska v Písku?"
+stores = ["894"]
+
+[[question]]
+text = "Otevírací doba Mělník"
+stores = ["722"]
+
+[[question]]
+text = "V kolik hodin otevíráte zítra v Chebu?"
+stores = ["770"]
+
+[[question]]
+text = "Jak máte otevřeno v Mostě?"
+stores = ["774"]
+
+[[question]]
+text = "Is the O2 shop in Karlovy Vary on TGM street open on Saturday?"
+stores = ["672"]
+
+[[question]]
+text = "What time does the store in Kutna Hora close on Friday?"
+stores = ["840"]
+
+[[question]]
+text = "je v nedeli otevreno v Havirove"
+stores = ["754"]
+
+[[question]]
+text = "Mají o víkendu otevřeno v Hradci Králové v Auparku?"
+stores = ["920"]
+
+[[question]]
+text = "Kdy zavírá prodejna v Uherském Brodě?"
+stores = ["946"]
+
+[[question]]
+text = "otevírací doba prodejny v Jičíně"
+stores = ["830"]
+
+[[question]]
+text = "otevírací doba prodejny v Novém Jičíně"
+stores = ["912"]
+
+[[question]]
+text = "Mají v Roudnici otevřeno přes poledne?"
+stores = ["982"]
+
+# --- Holidays
+
+[[question]]
+text = "Do kdy je na Silvestra otevřeno ve Zlíně na náměstí Míru?"
+stores = ["704"]
+
+[[question]]
+text = "Máte na Nový rok otevřeno v Olomouci v Šantovce?"
+stores = ["776"]
+
+[[question]]
+text = "Is the store in Teplice open on New Year's Eve?"
+stores = ["712", "826"]
+
+[[question]]
+text = "31.12. Kladno Central, do kolika?"
+stores = ["886"]
+
+[[question]]
+text = "otevřeno 1. ledna v Ostravě Avion?"
+stores = ["744"]
+
+# --- By street or shopping centre
+
+[[question]]
+text = "prodejna O2 na Národní třídě v Praze"
+stores = ["658"]
+
+[[question]]
+text = "Kdy mají otevřeno v Palladiu?"
+stores = ["740"]
+
+[[question]]
+text = "O2 na Floře, telefon"
+stores = ["758"]
+
+[[question]]
+text = "Is there an O2 in Westfield Chodov?"
+stores = ["718"]
+
+[[question]]
+text = "Máte pobočku v Galerii Harfa?"
+stores = ["876"]
+
+[[question]]
+text = "prodejna ve Vaňkovce"
+stores = ["752"]
+
+[[question]]
+text = "otevírací doba v brněnském Campusu"
+stores = ["924"]
+
+[[question]]
+text = "O2 na Černém Mostě, kdy zavírají?"
+stores = ["766"]
+
+[[question]]
+text = "telefon do O2 v liberecké Nise"
+stores = ["716"]
+
+[[question]]
+text = "Pobočka v ulici Pod... ne, Jugoslávská"
+stores = ["764"]
+
+[[question]]
+text = "O2 store at Budejovicka metro station"
+stores = ["928"]
+
+[[question]]
+text = "O2 v Nové Karolině"
+stores = ["852"]
+
+[[question]]
+text = "budějovický Mercury, otevírací doba"
+stores = ["898"]
+
+# --- Several stores in one town
+
+[[question]]
+text = "Kolik máte prodejen v Ostravě?"
+stores = ["696", "700", "744", "852", "944"]
+
+[[question]]
+text = "seznam poboček Plzeň"
+stores = ["674", "676", "762", "780"]
+
+[[question]]
+text = "Where can I find O2 stores in Liberec?"
+stores = ["668", "716", "918"]
+
+[[question]]
+text = "Která z prodejen v Karlových Varech má otevřeno déle?"
+stores = ["672", "678"]
+
+[[question]]
+text = "Kde všude jste v Ústí nad Labem?"
+stores = ["756", "814"]
+
+[[question]]
+text = "prodejny v Kolíně a v Kutné Hoře"
+stores = ["686", "828", "840"]
+
+[[question]]
+text = "Jsou nějaké prodejny O2 v Pardubicích?"
+stores = ["760", "778"]
+
+# --- Praha and its districts. The export does not name the districts.
+
+[[question]]
+text = "Jaké prodejny máte v Praze?"
+stores = [
+    "658", "662", "664", "666", "684", "718", "734", "740", "742", "750", "758",
+    "764", "766", "782", "876", "888", "890", "892", "914", "928", "930",
+]
+
+[[question]]
+text = "Je nějaká pobočka O2 v Dejvicích?"
+stores = ["890"]
+
+[[question]]
+text = "prodejna na Smíchově"
+stores = ["684"]
+
+[[question]]
+text = "Máte něco na Praze 4?"
+stores = ["750", "892", "914", "928"]
+
+[[question]]
+text = "Nejbližší prodejna O2 k Vysočanům"
+stores = ["930", "876"]
+
+[[question]]
+text = "Do you have a store in Vršovice?"
+stores = ["664"]
+
+[[question]]
+text = "O2 shop in Prague city centre"
+stores = ["658", "662", "740"]
+
+# --- Follow-ups
+
+[[question]]
+text = "A v sobotu?"
+previous = ["858"]
+stores = ["858"]
+
+[[question]]
+text = "a jaký mají telefon?"
+previous = ["666"]
+stores = ["666"]
+
+[[question]]
+text = "What about on Thursday?"
+previous = ["672", "678"]
+stores = ["672", "678"]
+
+[[question]]
+text = "A co v Táboře?"
+previous = ["894"]
+stores = ["692"]
+
+[[question]]
+text = "tu v Dejvicích, do kolika mají?"
+previous = ["658", "662", "890"]
+stores = ["890"]
+
+# --- Second set, written after the first fixes to check them on fresh questions.
+
+[[question]]
+text = "Kolik prodejen je v Hradci Králové?"
+stores = ["680", "920"]
+
+[[question]]
+text = "Zavolal bych rád do prodejny v Litoměřicích, jaké mají číslo?"
+stores = ["832"]
+
+[[question]]
+text = "znojemská pobočka, otevírací doba"
+stores = ["796"]
+
+[[question]]
+text = "O2 Žatec telefon"
+stores = ["824"]
+
+[[question]]
+text = "Mám to blízko do Karlína, kam můžu zajít?"
+stores = ["658", "740", "876"]
+
+[[question]]
+text = "prodejna O2 Bohnice"
+stores = ["892"]
+
+[[question]]
+text = "Kam na Žižkově?"
+stores = ["758"]
+
+[[question]]
+text = "telefon do prodejny v Žižkově ulici v Havlíčkově Brodě"
+stores = ["784"]
+
+[[question]]
+text = "Is the shop in Marianske Lazne open tomorrow?"
+stores = ["772"]
+
+[[question]]
+text = "Máte v Lounech otevřeno i v sobotu odpoledne?"
+stores = ["810"]
+
+[[question]]
+text = "prodejna v Berouně nebo v Příbrami?"
+stores = ["834", "688"]
+
+[[question]]
+text = "Kdy otevírají v Ústí nad Orlicí v pondělí?"
+stores = ["808"]
+
+[[question]]
+text = "Do you have any shops in Ostrava with Sunday hours?"
+stores = ["696", "700", "744", "852", "944"]
+
+[[question]]
+text = "e-mail na prodejnu v Hranicích na Moravě"
+stores = ["948"]
+
+[[question]]
+text = "Šestka, do kolika mají na Silvestra"
+stores = ["782"]
+
+[[question]]
+text = "Jakou otevírací dobu má O2 v Globusu v Pardubicích?"
+stores = ["760"]
+
+[[question]]
+text = "O2 v Tesku v Břeclavi"
+stores = ["794"]
+
+[[question]]
+text = "V Turnově na náměstí, mají v pátek otevřeno?"
+stores = ["884"]
+
+[[question]]
+text = "jihlavska prodejna cislo"
+stores = ["748"]
+
+[[question]]
+text = "Jaké jsou prodejny ve Zlíně?"
+stores = ["694", "704"]
+
+[[question]]
+text = "phone number Prague Letnany"
+stores = ["742"]
+
+[[question]]
+text = "A ta druhá, ta v Olympii?"
+previous = ["660", "698"]
+stores = ["698"]
+
+[[question]]
+text = "děkuji, a e-mail?"
+previous = ["856"]
+stores = ["856"]
+
+[[question]]
+text = "Tak radši v Přerově."
+previous = ["948"]
+stores = ["906"]
+
+# --- Towns without a store. The town match must find nothing there.
+
+[[no_store]]
+text = "Jaká je otevírací doba v Sušici?"
+
+[[no_store]]
+text = "Máte pobočku v Třeboni?"
+
+[[no_store]]
+text = "Is there an O2 store in Nova Paka?"
+
+[[no_store]]
+text = "telefon na prodejnu ve Vimperku"
+
+[[no_store]]
+text = "prodejna O2 Bílina"
+
+[[no_store]]
+text = "O2 v Kolínci"
+
+[[no_store]]
+text = "do kolika máte otevřeno?"
+
+[[no_store]]
+text = "V kolik hodin zavíráte v neděli?"
+
+[[no_store]]
+text = "Máte prodejnu v Mostkovicích?"
+
+[[no_store]]
+text = "O2 Písečná"
+
+[[no_store]]
+text = "Is there a shop in Tábořiště?"
