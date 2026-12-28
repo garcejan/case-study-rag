@@ -1,12 +1,11 @@
 """The saved export is the fixed input for all other tests, so check it first."""
 
 import json
-from pathlib import Path
 from typing import Any
 
 import pytest
+from conftest import SNAPSHOT
 
-SNAPSHOT = Path(__file__).parents[1] / "data" / "raw" / "export_2026-12-28.json"
 WEEK = [
     "2026-12-28",
     "2026-12-29",
