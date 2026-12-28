@@ -2,12 +2,12 @@
 
 import math
 import re
-import unicodedata
 from collections import Counter
 from collections.abc import Iterable
 from dataclasses import dataclass
 
-from case_study_rag.stores import Dataset, Store
+from case_study_rag.shared.text import fold
+from case_study_rag.stores.export import Dataset, Store
 
 TOP = 5
 # English names and spellings that share too few letters with the Czech ones.
@@ -32,7 +32,7 @@ PRAHA_DISTRICTS += ["cerny most"]
 # Words that say what is asked, not about which store. They share letters with store names
 # ("do kolika" and Kolín), so the text search leaves them out. Matched from the word start.
 _NOISE = re.compile(
-    r"(o2|kolik|kdy|kde|kam|kter|jak[ayeo]?$|jsou$|je$|ma$|mate|maji|muz|prosim|chci|"
+    r"((a|i|k|o|s|u|v|z|co|do|na|od|po|se|si|ta|te|ten|to|tu|tam|ve|ze)$|o2|kolik|kdy|kde|kam|kter|jak[ayeo]?$|jsou$|je$|ma$|mate|maji|muz|prosim|chci|"
     r"potreb|prodej|poboc|obchod(u|y|ech)?$|otevr|otevir|zavir|zavr|hodin|dob[ay]$|telefon|cisl|"
     r"kontakt|e?mail|adres|seznam|nejak|nejbliz|"
     r"dnes|zitra|zejtra|pozitri|pondel|uter[ykn]|stred[auye]|ctvrt|pat(ek|ku)|sobot|nedel|vikend|"
@@ -54,11 +54,6 @@ class Match:
     store: Store
     score: float  # text similarity, 0 to 1
     reason: str  # "text", "town" or "previous"
-
-
-def fold(text: str) -> str:
-    """Lower case without diacritics: "Čestlice" becomes "cestlice"."""
-    return unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().lower()
 
 
 def words(text: str) -> list[str]:
@@ -137,8 +132,12 @@ class StoreIndex:
 
 def _searchable(store: Store) -> str:
     # The e-mail is the only place that names some towns, such as Cestlice@o2.cz.
-    mailbox = (store.email or "").split("@")[0].replace("_", " ")
-    return f"{store.name} {mailbox}"
+    return f"{store.name} {label(store)}"
+
+
+def label(store: Store) -> str:
+    """O2's own short name for the store, taken from its e-mail address."""
+    return (store.email or "").split("@")[0].replace("_", " ")
 
 
 def _expand(question: str) -> str:

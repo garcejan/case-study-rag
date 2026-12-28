@@ -4,17 +4,18 @@ import os
 import threading
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
-from datetime import datetime, time
+from datetime import datetime, time, timedelta
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 
-from case_study_rag.api import FindRequest, FindResponse, FoundStore, this_pod
-from case_study_rag.cards import make_card
-from case_study_rag.days import days_in
-from case_study_rag.logs import log_requests, serve, set_up_logs
-from case_study_rag.refresh import StoreData, download_export
-from case_study_rag.stores import PRAGUE, prague_now
+from case_study_rag.shared.api import FindRequest, FindResponse, FoundStore, this_pod
+from case_study_rag.shared.logs import log_requests, serve, set_up_logs
+from case_study_rag.stores.cards import card_days, make_card
+from case_study_rag.stores.days import days_in
+from case_study_rag.stores.export import PRAGUE, prague_now
+from case_study_rag.stores.lookup import label
+from case_study_rag.stores.refresh import StoreData, download_export
 
 
 def create_app() -> FastAPI:
@@ -68,18 +69,23 @@ def build_app(data: StoreData, now: Callable[[], datetime]) -> FastAPI:
     def find(request: FindRequest) -> FindResponse:
         index = data.current
         today = now().date()
-        days = days_in(request.question, today) or [today]
+        asked = days_in(request.question, today)
+        days = asked or [day for day in request.previous_days if day >= today] or [today]
+        week = [today + timedelta(days=n) for n in range(7)]
         return FindResponse(
             stores=[
                 FoundStore(
                     card=make_card(match.store, days),
+                    week=card_days(match.store, week),
                     city=match.store.city,
+                    label=label(match.store),
                     score=match.score,
                     reason=match.reason,
                 )
                 for match in index.find(request.question, request.previous)
             ],
             towns=sorted(index.towns_in(request.question)),
+            asked_days=asked,
             exported_at=index.data.exported_at,
             is_fallback=index.data.is_fallback,
             today=today,

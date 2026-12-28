@@ -2,6 +2,7 @@
 
 import json
 import logging
+import os
 import time
 import uuid
 from collections.abc import Awaitable, Callable
@@ -44,11 +45,11 @@ def set_up_logs(service: str) -> None:
 
 
 def serve(app: FastAPI) -> None:
-    """Run in a container. Uvicorn's own messages go through the JSON logs too."""
+    """Run until stopped. Uvicorn's own messages go through the JSON logs too."""
     uvicorn.run(
         app,
         host="0.0.0.0",  # noqa: S104 - reached through the container's network
-        port=8000,
+        port=int(os.environ.get("PORT", "8000")),
         access_log=False,
         log_config=None,
         timeout_graceful_shutdown=10,

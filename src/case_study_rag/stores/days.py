@@ -3,7 +3,7 @@
 import re
 from datetime import date, timedelta
 
-from case_study_rag.lookup import fold
+from case_study_rag.shared.text import fold
 
 # All patterns match text without diacritics.
 _WEEKDAYS = [

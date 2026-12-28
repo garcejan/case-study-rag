@@ -3,7 +3,7 @@ kind: Deployment
 metadata:
   name: web
 spec:
-  # One copy: from step 4 on, conversations live in this process's memory.
+  # One copy, because conversations live in this process's memory.
   replicas: 1
   revisionHistoryLimit: 5
   selector:
@@ -21,6 +21,9 @@ spec:
         - name: web
           image: o2-store-assistant:SET_BY_DEPLOY
           command: [o2-web]
+          # MODEL and its API key. Without this Secret the app answers with store cards only.
+          envFrom:
+            - secretRef: { name: model, optional: true }
           env:
             - name: STORES_URL
               value: http://stores:8000
@@ -44,8 +47,8 @@ spec:
             # Keep answering while Kubernetes stops sending new requests here.
             preStop: { sleep: { seconds: 5 } }
           resources:
-            requests: { cpu: 50m, memory: 96Mi }
-            limits: { cpu: 500m, memory: 256Mi }
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: "1", memory: 512Mi }
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true

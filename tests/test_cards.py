@@ -3,8 +3,8 @@ from datetime import date, time
 import pytest
 from conftest import SNAPSHOT, TODAY
 
-from case_study_rag.cards import make_card
-from case_study_rag.stores import Dataset, parse_export
+from case_study_rag.stores.cards import make_card
+from case_study_rag.stores.export import Dataset, parse_export
 
 
 @pytest.fixture(scope="module")

@@ -5,8 +5,9 @@ from typing import Any
 import pytest
 from conftest import SNAPSHOT, TODAY
 
-from case_study_rag.lookup import StoreIndex, fold
-from case_study_rag.stores import parse_export
+from case_study_rag.shared.text import fold
+from case_study_rag.stores.export import parse_export
+from case_study_rag.stores.lookup import StoreIndex
 
 QUESTIONS: dict[str, list[dict[str, Any]]] = tomllib.loads(
     Path(__file__).with_name("questions.toml").read_text(encoding="utf-8")

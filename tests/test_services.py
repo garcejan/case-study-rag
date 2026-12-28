@@ -13,10 +13,12 @@ from conftest import SNAPSHOT
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from case_study_rag import stores_service, web
-from case_study_rag.logs import JsonFormatter
-from case_study_rag.refresh import StoreData
-from case_study_rag.stores import PRAGUE
+from case_study_rag.answering.assistant import MAX_CARDS
+from case_study_rag.shared.logs import JsonFormatter
+from case_study_rag.stores import app as stores_service
+from case_study_rag.stores.export import PRAGUE
+from case_study_rag.stores.refresh import StoreData
+from case_study_rag.web import app as web
 
 
 def wait_until_ready(client: TestClient) -> None:
@@ -35,7 +37,7 @@ def stores_app(monkeypatch: pytest.MonkeyPatch) -> FastAPI:
 
 @pytest.fixture
 def client(stores_app: FastAPI) -> Iterator[TestClient]:
-    app = web.build_app("http://stores", httpx.ASGITransport(app=stores_app))
+    app = web.build_app("http://stores", transport=httpx.ASGITransport(app=stores_app))
     with TestClient(stores_app) as stores, TestClient(app) as client:
         wait_until_ready(stores)
         yield client
@@ -58,8 +60,8 @@ def test_card_has_the_hours_of_the_day_asked_about(client: TestClient) -> None:
 
 def test_question_about_praha_shows_a_few_of_its_stores(client: TestClient) -> None:
     answer = client.post("/ask", json={"question": "Jaké prodejny máte v Praze?"}).json()
-    assert answer["candidates"] == 21
-    assert 0 < len(answer["cards"]) <= web.MAX_CARDS
+    assert 0 < len(answer["cards"]) <= MAX_CARDS
+    assert answer["map_link"] == "/map?q=Praha"
 
 
 @pytest.mark.parametrize(
@@ -85,7 +87,7 @@ def test_explains_when_stores_is_down() -> None:
     def refuse(request: httpx.Request) -> httpx.Response:
         raise httpx.ConnectError("no route")
 
-    app = web.build_app("http://stores", httpx.MockTransport(refuse))
+    app = web.build_app("http://stores", transport=httpx.MockTransport(refuse))
     response = TestClient(app).post("/ask", json={"question": "Klatovy"})
     assert response.status_code == 503
     assert "try again" in response.json()["detail"]

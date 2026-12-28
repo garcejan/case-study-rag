@@ -2,7 +2,8 @@
 
     python3 deploy/smoke_test.py [--fixed-date] [URL]
 
---fixed-date also checks answers that are only right for the saved export (overlay "ci").
+--fixed-date also checks what is only true with the overlay "ci": the saved export and a
+fake model.
 """
 
 import json
@@ -48,6 +49,7 @@ card = answer["cards"][0]
 check("phone number of the Čestlice store", card["phone"] == "+420 220 513 272", card["name"])
 
 if "--fixed-date" in sys.argv:
+    check("the model wrote the answer", answer["status"] == "answered", answer["answer"])
     card = ask("Do kolika je na Silvestra otevřeno v Čestlicích?")["cards"][0]
     check("closes early on 31 December", card["days"][0]["closes"] == "15:00:00", card["days"])
 
