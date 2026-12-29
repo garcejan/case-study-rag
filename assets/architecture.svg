@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1450 980" width="1450" height="980" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Architecture of the O2 store assistant: browser, web service, stores service, model provider, O2 export and delivery pipeline">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#52606d"/></marker></defs>
+<rect width="1450" height="980" fill="#fff"/>
+<text x="30" y="40" font-size="22" text-anchor="start" fill="#1f2933" font-weight="700">O2 store assistant: architecture</text>
+<text x="30" y="63" font-size="13" text-anchor="start" fill="#52606d" font-weight="400">Solid arrows are calls or the next step. Dashed arrows are state or a manual step.</text>
+<rect x="320" y="90" width="820" height="680" rx="6" fill="#f5f7fa" stroke="#7b8794" stroke-dasharray="6 4"/>
+<text x="340" y="113" font-size="13" text-anchor="start" fill="#1f2933" font-weight="600">Kubernetes (kind): 1 control-plane, 2 workers · namespace o2-assistant</text>
+<rect x="350" y="130" width="760" height="310" rx="6" fill="#e6f0fb" stroke="#4a7fb5"/>
+<text x="370" y="153" font-size="14" text-anchor="start" fill="#1f2933" font-weight="700">web · 1 pod</text>
+<text x="370" y="171" font-size="11.5" text-anchor="start" fill="#52606d" font-weight="400">NodePort 30080, open at localhost:8080</text>
+<rect x="365" y="200" width="130" height="72" rx="6" fill="#fff" stroke="#4a7fb5"/>
+<text x="430.0" y="226.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">Limits</text>
+<text x="430.0" y="242.0" font-size="11.5" text-anchor="middle" fill="#52606d" font-weight="400">20 questions/min</text>
+<text x="430.0" y="257.0" font-size="11.5" text-anchor="middle" fill="#52606d" font-weight="400">per conversation</text>
+<rect x="515" y="200" width="130" height="72" rx="6" fill="#fff" stroke="#4a7fb5"/>
+<text x="580.0" y="226.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">1 Store lookup</text>
+<text x="580.0" y="242.0" font-size="11.5" text-anchor="middle" fill="#52606d" font-weight="400">asks stores for</text>
+<text x="580.0" y="257.0" font-size="11.5" text-anchor="middle" fill="#52606d" font-weight="400">matching records</text>
+<rect x="665" y="200" width="130" height="72" rx="6" fill="#fff" stroke="#4a7fb5"/>
+<text x="730.0" y="226.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">2 Scope check</text>
+<text x="730.0" y="242.0" font-size="11.5" text-anchor="middle" fill="#52606d" font-weight="400">off topic or too broad:</text>
+<text x="730.0" y="257.0" font-size="11.5" text-anchor="middle" fill="#52606d" font-weight="400">fixed reply, no model</text>
+<rect x="815" y="200" width="130" height="72" rx="6" fill="#fff" stroke="#4a7fb5"/>
+<text x="880.0" y="226.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">3 Model call</text>
+<text x="880.0" y="242.0" font-size="11.5" text-anchor="middle" fill="#52606d" font-weight="400">at most one, 30 s limit;</text>
+<text x="880.0" y="257.0" font-size="11.5" text-anchor="middle" fill="#52606d" font-weight="400">fails: store cards only</text>
+<rect x="965" y="200" width="130" height="72" rx="6" fill="#fff" stroke="#4a7fb5"/>
+<text x="1030.0" y="226.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">4 Answer check</text>
+<text x="1030.0" y="242.0" font-size="11.5" text-anchor="middle" fill="#52606d" font-weight="400">phones, e-mails, times</text>
+<text x="1030.0" y="257.0" font-size="11.5" text-anchor="middle" fill="#52606d" font-weight="400">must match records</text>
+<path d="M495,236 H513" fill="none" stroke="#52606d" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M645,236 H663" fill="none" stroke="#52606d" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M795,236 H813" fill="none" stroke="#52606d" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M945,236 H963" fill="none" stroke="#52606d" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="365" y="345" width="180" height="66" rx="6" fill="#fff" stroke="#4a7fb5"/>
+<text x="455.0" y="368.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">Pages and map data</text>
+<text x="455.0" y="384.0" font-size="11.5" text-anchor="middle" fill="#52606d" font-weight="400">/, /map, /static</text>
+<text x="455.0" y="399.0" font-size="11.5" text-anchor="middle" fill="#52606d" font-weight="400">/stores.json (pass-through)</text>
+<rect x="915" y="345" width="180" height="66" rx="6" fill="#fff8e6" stroke="#4a7fb5"/>
+<text x="1005.0" y="368.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">Conversations</text>
+<text x="1005.0" y="384.0" font-size="11.5" text-anchor="middle" fill="#52606d" font-weight="400">in this pod&#x27;s memory;</text>
+<text x="1005.0" y="399.0" font-size="11.5" text-anchor="middle" fill="#52606d" font-weight="400">forgotten after 30 idle min</text>
+<path d="M1030,272 V343" fill="none" stroke="#52606d" stroke-width="1.5" marker-end="url(#a)" stroke-dasharray="5 4"/>
+<text x="1022" y="312" font-size="12" text-anchor="end" fill="#52606d" font-weight="400">saves turn</text>
+<path d="M915,378 H610 V274" fill="none" stroke="#52606d" stroke-width="1.5" marker-end="url(#a)" stroke-dasharray="5 4"/>
+<text x="762" y="370" font-size="12" text-anchor="middle" fill="#52606d" font-weight="400">previous stores and days</text>
+<rect x="350" y="520" width="760" height="230" rx="6" fill="#e8f5ee" stroke="#3d8c64"/>
+<text x="370" y="543" font-size="14" text-anchor="start" fill="#1f2933" font-weight="700">stores · 2 pods, one per worker</text>
+<text x="1090" y="543" font-size="11.5" text-anchor="end" fill="#52606d" font-weight="400">Service stores:8000 spreads calls over both pods</text>
+<rect x="370" y="558" width="350" height="176" rx="6" fill="#fff" stroke="#3d8c64"/>
+<text x="384" y="578" font-size="12" text-anchor="start" fill="#1f2933" font-weight="600">Pod 1</text>
+<rect x="384" y="592" width="140" height="126" rx="6" fill="#fff8e6" stroke="#3d8c64"/>
+<text x="454.0" y="630.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">Store index</text>
+<text x="454.0" y="646.0" font-size="11.5" text-anchor="middle" fill="#52606d" font-weight="400">in memory</text>
+<text x="454.0" y="661.0" font-size="11.5" text-anchor="middle" fill="#52606d" font-weight="400">text search</text>
+<text x="454.0" y="676.0" font-size="11.5" text-anchor="middle" fill="#52606d" font-weight="400">and town match</text>
+<text x="454.0" y="691.0" font-size="11.5" text-anchor="middle" fill="#52606d" font-weight="400">/find, /stores.json</text>
+<rect x="576" y="592" width="130" height="56" rx="6" fill="#fff" stroke="#3d8c64"/>
+<text x="641.0" y="617.5" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">Refresh thread</text>
+<text x="641.0" y="633.5" font-size="11.5" text-anchor="middle" fill="#52606d" font-weight="400">checks the export</text>
+<rect x="576" y="662" width="130" height="56" rx="6" fill="#fff" stroke="#3d8c64"/>
+<text x="641.0" y="687.5" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">Saved export</text>
+<text x="641.0" y="703.5" font-size="11.5" text-anchor="middle" fill="#52606d" font-weight="400">shipped in the image</text>
+<path d="M576,620 H526" fill="none" stroke="#52606d" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="551" y="612" font-size="11" text-anchor="middle" fill="#52606d" font-weight="400">swaps</text>
+<path d="M576,690 H526" fill="none" stroke="#52606d" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="551" y="682" font-size="11" text-anchor="middle" fill="#52606d" font-weight="400">fallback</text>
+<rect x="740" y="558" width="350" height="176" rx="6" fill="#fff" stroke="#3d8c64"/>
+<text x="754" y="578" font-size="12" text-anchor="start" fill="#1f2933" font-weight="600">Pod 2</text>
+<rect x="754" y="592" width="140" height="126" rx="6" fill="#fff8e6" stroke="#3d8c64"/>
+<text x="824.0" y="630.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">Store index</text>
+<text x="824.0" y="646.0" font-size="11.5" text-anchor="middle" fill="#52606d" font-weight="400">in memory</text>
+<text x="824.0" y="661.0" font-size="11.5" text-anchor="middle" fill="#52606d" font-weight="400">text search</text>
+<text x="824.0" y="676.0" font-size="11.5" text-anchor="middle" fill="#52606d" font-weight="400">and town match</text>
+<text x="824.0" y="691.0" font-size="11.5" text-anchor="middle" fill="#52606d" font-weight="400">/find, /stores.json</text>
+<rect x="946" y="592" width="130" height="56" rx="6" fill="#fff" stroke="#3d8c64"/>
+<text x="1011.0" y="617.5" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">Refresh thread</text>
+<text x="1011.0" y="633.5" font-size="11.5" text-anchor="middle" fill="#52606d" font-weight="400">checks the export</text>
+<rect x="946" y="662" width="130" height="56" rx="6" fill="#fff" stroke="#3d8c64"/>
+<text x="1011.0" y="687.5" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">Saved export</text>
+<text x="1011.0" y="703.5" font-size="11.5" text-anchor="middle" fill="#52606d" font-weight="400">shipped in the image</text>
+<path d="M946,620 H896" fill="none" stroke="#52606d" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="921" y="612" font-size="11" text-anchor="middle" fill="#52606d" font-weight="400">swaps</text>
+<path d="M946,690 H896" fill="none" stroke="#52606d" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="921" y="682" font-size="11" text-anchor="middle" fill="#52606d" font-weight="400">fallback</text>
+<path d="M455,411 V518" fill="none" stroke="#52606d" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="447" y="476" font-size="12" text-anchor="end" fill="#52606d" font-weight="400">GET /stores.json</text>
+<path d="M560,272 V518" fill="none" stroke="#52606d" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="568" y="470" font-size="12" text-anchor="start" fill="#52606d" font-weight="400">POST /find</text>
+<text x="568" y="486" font-size="11.5" text-anchor="start" fill="#52606d" font-weight="400">new connection each call, up to 2 retries</text>
+<rect x="30" y="170" width="170" height="262" rx="6" fill="#f5f7fa" stroke="#7b8794"/>
+<text x="46" y="192" font-size="14" text-anchor="start" fill="#1f2933" font-weight="700">Browser</text>
+<rect x="45" y="203" width="140" height="66" rx="6" fill="#fff" stroke="#9aa5b1"/>
+<text x="115.0" y="226.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">Chat page</text>
+<text x="115.0" y="242.0" font-size="11.5" text-anchor="middle" fill="#52606d" font-weight="400">question, answer,</text>
+<text x="115.0" y="257.0" font-size="11.5" text-anchor="middle" fill="#52606d" font-weight="400">store cards</text>
+<rect x="45" y="345" width="140" height="66" rx="6" fill="#fff" stroke="#9aa5b1"/>
+<text x="115.0" y="375.5" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">Map page</text>
+<text x="115.0" y="391.5" font-size="11.5" text-anchor="middle" fill="#52606d" font-weight="400">MapLibre</text>
+<path d="M185,236 H363" fill="none" stroke="#52606d" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="260" y="228" font-size="12" text-anchor="middle" fill="#52606d" font-weight="400">POST /ask</text>
+<path d="M185,378 H363" fill="none" stroke="#52606d" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="260" y="370" font-size="12" text-anchor="middle" fill="#52606d" font-weight="400">GET</text>
+<rect x="30" y="540" width="170" height="112" rx="6" fill="#f3eefa" stroke="#8464a8"/>
+<text x="115.0" y="578.5" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">Public map services</text>
+<text x="115.0" y="594.5" font-size="11.5" text-anchor="middle" fill="#52606d" font-weight="400">unpkg.com: MapLibre</text>
+<text x="115.0" y="609.5" font-size="11.5" text-anchor="middle" fill="#52606d" font-weight="400">OpenFreeMap: map tiles</text>
+<text x="115.0" y="624.5" font-size="11.5" text-anchor="middle" fill="#52606d" font-weight="400">Photon: place search</text>
+<path d="M115,411 V538" fill="none" stroke="#52606d" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="123" y="480" font-size="12" text-anchor="start" fill="#52606d" font-weight="400">direct from</text>
+<text x="123" y="495" font-size="12" text-anchor="start" fill="#52606d" font-weight="400">the browser</text>
+<rect x="1230" y="140" width="190" height="82" rx="6" fill="#f3eefa" stroke="#8464a8"/>
+<text x="1325.0" y="163.5" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">Model provider</text>
+<text x="1325.0" y="179.5" font-size="11.5" text-anchor="middle" fill="#52606d" font-weight="400">Gemini (default),</text>
+<text x="1325.0" y="194.5" font-size="11.5" text-anchor="middle" fill="#52606d" font-weight="400">Claude, or Ollama when</text>
+<text x="1325.0" y="209.5" font-size="11.5" text-anchor="middle" fill="#52606d" font-weight="400">run outside Kubernetes</text>
+<path d="M880,200 V181 H1228" fill="none" stroke="#52606d" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="888" y="174" font-size="12" text-anchor="start" fill="#52606d" font-weight="400">prompt with only the found records</text>
+<text x="1230" y="242" font-size="11.5" text-anchor="start" fill="#52606d" font-weight="400">Model name and API key come</text>
+<text x="1230" y="257" font-size="11.5" text-anchor="start" fill="#52606d" font-weight="400">from the Secret “model”. Without</text>
+<text x="1230" y="272" font-size="11.5" text-anchor="start" fill="#52606d" font-weight="400">it, answers are store cards only.</text>
+<rect x="1230" y="592" width="190" height="56" rx="6" fill="#f3eefa" stroke="#8464a8"/>
+<text x="1325.0" y="617.5" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">O2 store export</text>
+<text x="1325.0" y="633.5" font-size="11.5" text-anchor="middle" fill="#52606d" font-weight="400">o2.cz, public JSON</text>
+<path d="M1110,620 H1228" fill="none" stroke="#52606d" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="1230" y="668" font-size="11.5" text-anchor="start" fill="#52606d" font-weight="400">Each pod downloads its own copy</text>
+<text x="1230" y="683" font-size="11.5" text-anchor="start" fill="#52606d" font-weight="400">at start and daily at 3:00. After</text>
+<text x="1230" y="698" font-size="11.5" text-anchor="start" fill="#52606d" font-weight="400">a failure it keeps the last good</text>
+<text x="1230" y="713" font-size="11.5" text-anchor="start" fill="#52606d" font-weight="400">data and retries in 5 minutes.</text>
+<rect x="30" y="810" width="1390" height="145" rx="6" fill="#fafafa" stroke="#9aa5b1"/>
+<text x="46" y="833" font-size="14" text-anchor="start" fill="#1f2933" font-weight="700">Delivery: one image runs as both services</text>
+<rect x="46" y="862" width="130" height="60" rx="6" fill="#fff" stroke="#9aa5b1"/>
+<text x="111.0" y="889.5" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">Push to GitHub</text>
+<text x="111.0" y="905.5" font-size="11.5" text-anchor="middle" fill="#52606d" font-weight="400">any branch</text>
+<rect x="236" y="846" width="270" height="42" rx="6" fill="#fff" stroke="#9aa5b1"/>
+<text x="371.0" y="864.5" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">Checks</text>
+<text x="371.0" y="880.5" font-size="11.5" text-anchor="middle" fill="#52606d" font-weight="400">lint, types, tests, notebook</text>
+<rect x="236" y="900" width="270" height="42" rx="6" fill="#fff" stroke="#9aa5b1"/>
+<text x="371.0" y="918.5" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">Image</text>
+<text x="371.0" y="934.5" font-size="11.5" text-anchor="middle" fill="#52606d" font-weight="400">build, scan, test in a kind cluster</text>
+<path d="M176,892 H206 V867 H234" fill="none" stroke="#52606d" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M176,892 H206 V921 H234" fill="none" stroke="#52606d" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="596" y="862" width="190" height="60" rx="6" fill="#fff" stroke="#9aa5b1"/>
+<text x="691.0" y="889.5" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">Publish to ghcr.io</text>
+<text x="691.0" y="905.5" font-size="11.5" text-anchor="middle" fill="#52606d" font-weight="400">amd64 and arm64</text>
+<path d="M506,867 H536 V892 H594" fill="none" stroke="#52606d" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M506,921 H536 V892" fill="none" stroke="#52606d" stroke-width="1.5"/>
+<text x="565" y="884" font-size="11" text-anchor="middle" fill="#52606d" font-weight="400">master</text>
+<rect x="846" y="862" width="200" height="60" rx="6" fill="#fff" stroke="#9aa5b1"/>
+<text x="946.0" y="889.5" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">Test published image</text>
+<text x="946.0" y="905.5" font-size="11.5" text-anchor="middle" fill="#52606d" font-weight="400">temporary kind cluster</text>
+<path d="M786,892 H844" fill="none" stroke="#52606d" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="1116" y="862" width="280" height="60" rx="6" fill="#fff" stroke="#9aa5b1" stroke-dasharray="5 4"/>
+<text x="1256.0" y="889.5" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">deploy/deploy.sh</text>
+<text x="1256.0" y="905.5" font-size="11.5" text-anchor="middle" fill="#52606d" font-weight="400">run by hand, loads a local Docker image</text>
+<path d="M1256,862 V785 H1100 V772" fill="none" stroke="#52606d" stroke-width="1.5" marker-end="url(#a)" stroke-dasharray="5 4"/>
+<text x="1264" y="800" font-size="12" text-anchor="start" fill="#52606d" font-weight="400">rolling update</text>
+</svg>
