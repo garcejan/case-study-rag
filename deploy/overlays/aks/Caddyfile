@@ -1,0 +1,15 @@
+{
+	admin off
+	# Ports a process without root may open. The Service maps 80 and 443 to them.
+	http_port 8080
+	https_port 8443
+}
+
+# The name comes from the annotation in https.yaml. Caddy gets the certificate by itself.
+store-assistant-demo.swedencentral.cloudapp.azure.com {
+	# Everything needs a login, because each question costs a model call.
+	basic_auth {
+		o2 {env.PASSWORD_HASH}
+	}
+	reverse_proxy web:8000
+}

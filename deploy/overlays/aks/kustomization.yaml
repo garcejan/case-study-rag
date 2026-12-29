@@ -1,0 +1,19 @@
+# The demo cluster on Azure: live data from O2, and a public address with HTTPS.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: o2-assistant
+resources:
+  - ../../base
+  - https.yaml
+configMapGenerator:
+  - name: caddy
+    files: [Caddyfile]
+patches:
+  # Only the proxy is reachable from outside.
+  - target: { kind: Service, name: web }
+    patch: |
+      - op: replace
+        path: /spec/type
+        value: ClusterIP
+      - op: remove
+        path: /spec/ports/0/nodePort
