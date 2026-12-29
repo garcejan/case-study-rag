@@ -59,7 +59,7 @@ ignore = ["SIM905"] # a long word list reads better as one string
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101"] # pytest uses plain asserts
-"notebooks/**" = ["S", "B905"] # exploration, not application code
+"notebooks/**" = ["S", "B905", "BLE001"] # exploration, not application code
 "store-finder/**" = ["S310"] # opens one fixed https address
 
 [tool.ruff.format]
