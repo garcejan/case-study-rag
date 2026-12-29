@@ -16,6 +16,12 @@ It is a case study in two parts. Where to look first:
 - **One model call per question.** The model writes the sentence. Facts on the store card come straight from O2's record.
 - **Answers are checked.** A phone number, e-mail or time that is not in the record never reaches the user.
 
+# Architecture
+
+One image runs as two services, `web` and `stores`. Click the diagram to enlarge it.
+
+[![Architecture: the browser calls web, web asks stores for records and calls the model once, stores downloads the O2 export](assets/architecture.svg)](assets/architecture.svg)
+
 # Where things are
 
 ```
@@ -28,6 +34,7 @@ tests/        tests and the question set
 deploy/       Kubernetes files, scripts, answers to the Kubernetes questions
 notebooks/    data exploration, and the walkthrough of one question
 store-finder/ the first version of the map, now replaced by /map
+assets/       the architecture diagram
 ```
 
 # Development
