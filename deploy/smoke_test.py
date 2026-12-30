@@ -4,9 +4,12 @@
 
 --fixed-date also checks what is only true with the overlay "ci": the saved export and a
 fake model.
+If the app asks for a login, put it in the variable LOGIN as name:password.
 """
 
+import base64
 import json
+import os
 import sys
 import time
 import urllib.error
@@ -16,6 +19,11 @@ from typing import Any
 args = [arg for arg in sys.argv[1:] if arg != "--fixed-date"]
 URL = args[0] if args else "http://localhost:8080"
 
+if login := os.environ.get("LOGIN"):
+    opener = urllib.request.build_opener()
+    opener.addheaders = [("Authorization", "Basic " + base64.b64encode(login.encode()).decode())]
+    urllib.request.install_opener(opener)
+
 
 def ask(question: str) -> dict[str, Any]:
     request = urllib.request.Request(  # noqa: S310 - the address comes from whoever runs this
@@ -23,7 +31,8 @@ def ask(question: str) -> dict[str, Any]:
         json.dumps({"question": question}).encode(),
         {"Content-Type": "application/json"},
     )
-    with urllib.request.urlopen(request, timeout=10) as response:  # noqa: S310
+    # A real model may take up to 30 seconds. After that the app answers with cards only.
+    with urllib.request.urlopen(request, timeout=40) as response:  # noqa: S310
         answer: dict[str, Any] = json.load(response)
         return answer
 

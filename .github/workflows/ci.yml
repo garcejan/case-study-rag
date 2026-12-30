@@ -92,7 +92,7 @@ jobs:
 
   # Only on master, and only after everything above passed.
   publish:
-    name: Publish the image and deploy it
+    name: Publish the image
     if: github.ref == 'refs/heads/master'
     needs: [checks, image]
     runs-on: ubuntu-24.04
@@ -124,8 +124,7 @@ jobs:
           tags: ${{ env.IMAGE }}
           labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
           cache-from: type=gha
-      # The real environment would be here, for example AKS. Until there is one, the
-      # published image goes to a temporary cluster.
+      # Try the published image once more before it goes to Azure.
       - name: Create a cluster with two workers
         uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2
         with:
@@ -139,3 +138,63 @@ jobs:
           deploy/deploy.sh "$IMAGE" ci
       - name: Ask it real questions
         run: python3 deploy/smoke_test.py --fixed-date
+
+  # The cluster on Azure exists only around demos. Without it, this job does nothing.
+  azure:
+    name: Deploy to AKS
+    if: github.ref == 'refs/heads/master'
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment:
+      name: azure
+      url: https://store-assistant-demo.swedencentral.cloudapp.azure.com
+    permissions:
+      contents: read
+      id-token: write # sign in to Azure with a token for this run, no stored password
+    # One deployment at a time, and never stop one halfway.
+    concurrency:
+      group: azure
+      cancel-in-progress: false
+    env:
+      IMAGE: ghcr.io/${{ github.repository }}:${{ github.sha }}
+      URL: https://store-assistant-demo.swedencentral.cloudapp.azure.com
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: azure/login@dd104cccd42cbd608de2c6d3d0c5822097a29b4e # v3.1.1
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Look for the cluster
+        id: cluster
+        run: |
+          state=$(az aks list --resource-group rg-o2-stores \
+            --query "[?name=='o2-stores'].powerState.code" --output tsv)
+          echo "state=$state" >> "$GITHUB_OUTPUT"
+          if [[ $state != Running ]]; then
+            echo "::notice::Not deployed: there is no running cluster on Azure."
+          fi
+      - name: Connect, and remember what runs now
+        id: before
+        if: steps.cluster.outputs.state == 'Running'
+        run: |
+          az aks get-credentials --resource-group rg-o2-stores --name o2-stores
+          image=$(kubectl --context o2-stores -n o2-assistant get deployment web \
+            --ignore-not-found --output jsonpath='{.spec.template.spec.containers[0].image}')
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+      - name: Deploy
+        if: steps.cluster.outputs.state == 'Running'
+        run: deploy/deploy.sh "$IMAGE" aks
+      - name: Ask it real questions
+        if: steps.cluster.outputs.state == 'Running'
+        env:
+          LOGIN: ${{ secrets.LOGIN }}
+        run: python3 deploy/smoke_test.py "$URL"
+      - name: Roll back
+        if: failure() && steps.before.outputs.image != ''
+        env:
+          BEFORE: ${{ steps.before.outputs.image }}
+        run: deploy/deploy.sh "$BEFORE" aks
